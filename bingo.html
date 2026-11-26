@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sachunterricht-Bingo</title>
+<style>
+/* VOICE: Klassenzimmer-Tafel, groß und ruhig, lesbar aus der letzten Reihe
+   IDEA: die Tafel – eine große Frage, nichts lenkt ab
+   PICTURE: die Fragekarte selbst, groß in der Mitte
+   COLOUR and TYPE: Tafelgrün, Kreideweiß; Themenfarben blau/grün/orange wie auf den Karten
+   LAYOUT: Tafel oben, Steuerung darunter, Lehrkraft-Bereich ausklappbar */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#12151c);--card:light-dark(#fff,#1b202b);--ink:light-dark(#1d2433,#e8ebf2);--mute:light-dark(#667085,#9aa3b5);--line:light-dark(#dde1ea,#2c3342);--accent:light-dark(#2f6fde,#6c9bff);--board:#1f4d3a;--chalk:#f6f3e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(2vw,12px) 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar h1{font-size:22px;margin:0;flex:1 1 220px}
+button,select,input{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+#board{position:relative;background:var(--board);color:var(--chalk);border-radius:18px;border:10px solid #7a5a3a;box-shadow:inset 0 0 60px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.18);min-height:min(62vh,560px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:clamp(20px,4vw,56px)}
+.fs #board{min-height:calc(100vh - 150px)}
+#meta{position:absolute;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;gap:10px;font-size:clamp(14px,1.6vw,20px);opacity:.85}
+.chip{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;color:#1d2433}
+.games{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.games button{min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.games button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+#q{font-size:clamp(28px,4.6vw,64px);line-height:1.18;font-weight:700;text-wrap:balance;max-width:24ch;margin:30px 0 0}
+#a{margin-top:clamp(18px,3vw,36px);font-size:clamp(26px,4vw,56px);font-weight:800;color:#ffe27a;min-height:1.3em}
+#a.hide{visibility:hidden}
+#start{font-size:clamp(22px,3vw,40px);opacity:.9}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.ctrl .btn{font-size:18px;min-height:52px;padding:10px 22px}
+.hint{color:var(--mute);font-size:14px;text-align:center;margin:0}
+details.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:14px}
+details.panel>summary{cursor:pointer;padding:14px 18px;font-weight:700;font-size:17px;min-height:44px}
+.pin{padding:0 18px 18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+h3{margin:6px 0 10px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+input[type=number]{width:6.5em;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.card{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:460px}
+.cell{border:1.5px solid #333;border-radius:6px;padding:8px 4px;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:13px;color:#1d2433;position:relative;hyphens:auto;overflow-wrap:anywhere}
+.cell.on::after{content:"";position:absolute;inset:6px;border-radius:50%;border:4px solid #d62828;opacity:.85}
+.verdict{margin-top:10px;font-size:18px;font-weight:700}
+.ok{color:#1a8a3a}.no{color:var(--mute)}
+ol.hist{margin:0;padding-left:2.2em;max-height:340px;overflow:auto;font-size:15px}
+ol.hist li{padding:3px 0;border-bottom:1px solid var(--line)}
+ol.hist b{white-space:nowrap}
+.tiny{font-size:13px;color:var(--mute)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:var(--card);color:var(--ink);border-radius:14px;padding:22px;max-width:420px}
+@media(prefers-reduced-motion:no-preference){#q.pop{animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+ <div class="bar">
+  <h1>🎱 Sachunterricht-Bingo</h1>
+  <button class="btn" id="fsb">⛶ Vollbild</button>
+  <button class="btn" id="neu">🔄 Neues Spiel</button>
+ </div>
+
+ <div class="games" id="games" role="group" aria-label="Spiel wählen"></div>
+ <div id="board" aria-live="polite">
+  <div id="meta"><span id="topic"></span><span id="count"></span></div>
+  <div id="start">Bereit? Karten verteilen und auf <b>„Nächste Frage“</b> drücken.</div>
+  <div id="q" hidden></div>
+  <div id="a" class="hide"></div>
+ </div>
+
+ <div class="ctrl">
+  <button class="btn" id="back" disabled>↩ Zurück</button>
+  <button class="btn" id="show" disabled>👁 Antwort zeigen</button>
+  <button class="btn main" id="next">Nächste Frage ▶</button>
+ </div>
+ <p class="hint">Tasten: Leertaste oder → = nächste Frage · A = Antwort zeigen · F = Vollbild</p>
+
+ <details class="panel" id="teach">
+  <summary>Für die Lehrkraft: Karte prüfen und bisherige Fragen</summary>
+  <div class="pin grid2">
+   <div>
+    <h3>„Linie!“ oder „Bingo!“ – Karte prüfen</h3>
+    <div class="row">
+     <label for="nr">Karte Nr.</label><input type="number" id="nr" min="1" max="30" placeholder="Nr.">
+     <button class="btn main" id="chk">Prüfen</button>
+    </div>
+    <div class="row">
+     <label for="lmode">Linie zählt:</label>
+     <select id="lmode"><option value="h">nur waagrecht</option><option value="hv">waagrecht und senkrecht</option><option value="all">auch diagonal</option></select>
+    </div>
+    <div id="cardview" class="tiny"></div>
+   </div>
+   <div>
+    <h3>Bisherige Fragen <span class="tiny" id="hc"></span></h3>
+    <ol class="hist" id="hist"></ol>
+    <p class="tiny" id="match"></p>
+   </div>
+  </div>
+ </details>
+</div>
+<div id="modal" hidden><div class="box"><p style="margin-top:0"><b>Neues Spiel starten?</b><br>Alle bisherigen Fragen dieses Bingos werden zurückgesetzt.</p><div class="row" style="justify-content:flex-end;margin:0"><button class="btn" id="mno">Abbrechen</button><button class="btn main" id="myes">Neues Spiel</button></div></div></div>
+<script>
+const GAMES=[{"id": "welt", "name": "Weltall · Erde · Kontinente", "topics": {"W": ["Weltall", "dce6fa", "2b4c8c"], "E": ["Die Erde", "dff2e1", "2e7d3a"], "K": ["Kontinente & Ozeane", "fde9d3", "b35c0f"]}, "bank": [["W", "Sonne", ["Welcher Stern ist der Mittelpunkt unseres Sonnensystems?", "Was gibt der Erde Licht und Wärme?"]], ["W", "Merkur", ["Welcher Planet ist der Sonne am nächsten?", "Welcher ist der kleinste Planet?"]], ["W", "Venus", ["Welcher Planet ist der heißeste?", "Welcher Planet liegt zwischen Merkur und Erde?"]], ["W", "Mars", ["Welcher Planet wird „der rote Planet“ genannt?", "Welcher Planet kommt direkt nach der Erde?"]], ["W", "Jupiter", ["Welcher ist der größte Planet?", "Welcher Planet hat einen riesigen roten Fleck?"]], ["W", "Saturn", ["Welcher Planet hat die bekanntesten Ringe?", "Welcher Planet ist der sechste von der Sonne aus?"]], ["W", "Uranus", ["Welcher Planet ist der siebte von der Sonne aus?", "Welcher Planet liegt zwischen Saturn und Neptun?"]], ["W", "Neptun", ["Welcher Planet ist am weitesten von der Sonne entfernt?", "Wie heißt der achte und letzte Planet?"]], ["W", "Mond", ["Wie heißt der Himmelskörper, der um die Erde kreist?", "Auf welchem Himmelskörper außer der Erde waren schon Menschen?"]], ["W", "8", ["Wie viele Planeten hat unser Sonnensystem?"]], ["W", "Stern", ["Die Sonne ist kein Planet, sondern ein …?", "Wie nennt man Himmelskörper, die selbst leuchten?"]], ["W", "Astronaut", ["Wie nennt man Menschen, die ins Weltall fliegen?", "Wer trägt im Weltall einen Raumanzug?"]], ["W", "Rakete", ["Womit fliegen Menschen ins Weltall?"]], ["W", "Komet", ["Wie heißt ein Himmelskörper aus Eis und Staub mit einem langen Schweif?"]], ["W", "Planet", ["Merkur, Venus und Mars sind alle ein …?", "Wie nennt man einen großen Himmelskörper, der um die Sonne kreist?"]], ["E", "Erde", ["Auf welchem Planeten leben wir?", "Welcher Planet ist der dritte von der Sonne aus?", "Welcher Planet wird „der blaue Planet“ genannt?"]], ["E", "24 Stunden", ["Wie lange dauert es, bis sich die Erde einmal um sich selbst dreht?", "Wie lange dauert ein ganzer Tag?"]], ["E", "365 Tage", ["Wie lange braucht die Erde für eine Runde um die Sonne?", "Wie lange dauert ein Jahr?"]], ["E", "Tag und Nacht", ["Was entsteht, weil sich die Erde um sich selbst dreht?"]], ["E", "Jahreszeiten", ["Frühling, Sommer, Herbst und Winter nennt man …?"]], ["E", "Äquator", ["Wie heißt die gedachte Linie, die die Erde in eine Nord- und eine Südhälfte teilt?", "In der Nähe welcher Linie ist es das ganze Jahr heiß?"]], ["E", "Nordpol", ["Wie heißt der nördlichste Punkt der Erde?"]], ["E", "Südpol", ["Wie heißt der südlichste Punkt der Erde?"]], ["E", "Globus", ["Wie heißt ein Modell der Erde in Form einer Kugel?"]], ["E", "Kugel", ["Welche Form hat die Erde?"]], ["E", "Wasser", ["Womit ist der größte Teil der Erdoberfläche bedeckt?", "Warum sieht die Erde aus dem Weltall blau aus? Wegen dem vielen …"]], ["E", "Kompass", ["Mit welchem Gerät findet man die Himmelsrichtungen?"]], ["E", "Norden", ["In welche Himmelsrichtung zeigt die Kompassnadel?", "Welche Himmelsrichtung ist auf einer Landkarte meistens oben?"]], ["E", "Osten", ["In welcher Himmelsrichtung geht die Sonne auf?"]], ["E", "Westen", ["In welcher Himmelsrichtung geht die Sonne unter?"]], ["E", "Atlas", ["Wie heißt ein Buch mit vielen Landkarten?"]], ["E", "Landkarte", ["Wie nennt man ein flaches Bild von einem Land oder der Welt von oben?"]], ["K", "7", ["Wie viele Kontinente gibt es?"]], ["K", "Kontinent", ["Wie nennt man einen sehr großen Erdteil?"]], ["K", "Europa", ["Auf welchem Kontinent liegt Österreich?", "Auf welchem Kontinent liegen Deutschland, Italien und Spanien?"]], ["K", "Asien", ["Welcher ist der größte Kontinent?", "Auf welchem Kontinent liegen China, Indien und Japan?", "Auf welchem Kontinent steht der höchste Berg der Welt?"]], ["K", "Afrika", ["Auf welchem Kontinent liegt die Wüste Sahara?", "Auf welchem Kontinent leben Löwen, Giraffen und Zebras in freier Natur?", "Auf welchem Kontinent liegt Ägypten mit seinen Pyramiden?"]], ["K", "Nordamerika", ["Auf welchem Kontinent liegen die USA und Kanada?"]], ["K", "Südamerika", ["Auf welchem Kontinent liegt der Amazonas-Regenwald?", "Auf welchem Kontinent liegt Brasilien?"]], ["K", "Australien", ["Welcher ist der kleinste Kontinent?", "Auf welchem Kontinent leben Kängurus und Koalas?"]], ["K", "Antarktis", ["Welcher Kontinent liegt am Südpol?", "Welcher Kontinent ist fast ganz mit Eis bedeckt und hat keine Städte?", "Wo leben Pinguine – in der Arktis oder in der …?"]], ["K", "Arktis", ["Wie heißt das eisige Gebiet rund um den Nordpol?", "Wo lebt der Eisbär?"]], ["K", "Ozean", ["Wie nennt man ein riesiges Meer zwischen den Kontinenten?"]], ["K", "Pazifik", ["Wie heißt der größte Ozean der Welt?"]], ["K", "Atlantik", ["Welcher Ozean liegt zwischen Europa und Amerika?"]], ["K", "Indischer Ozean", ["Welcher Ozean liegt zwischen Afrika, Asien und Australien?"]], ["K", "Sahara", ["Wie heißt die größte heiße Wüste der Welt?"]], ["K", "Mount Everest", ["Wie heißt der höchste Berg der Welt?"]], ["K", "Nil", ["Wie heißt der längste Fluss Afrikas?"]], ["K", "Wüste", ["Wie nennt man ein sehr trockenes Gebiet, in dem es kaum regnet?"]]], "cards": [[20, 33, 45, 48, 0, 38, 17, 49, 47, 15, 5, 18, 24, 2, 10, 6], [35, 14, 41, 42, 2, 46, 17, 8, 0, 16, 49, 37, 23, 3, 24, 28], [3, 4, 39, 19, 43, 48, 9, 42, 16, 47, 20, 36, 22, 24, 7, 5], [41, 14, 26, 13, 25, 46, 7, 42, 22, 9, 17, 34, 23, 33, 1, 47], [29, 2, 22, 37, 46, 12, 4, 11, 34, 27, 40, 36, 28, 31, 38, 3], [40, 9, 24, 4, 45, 0, 2, 42, 23, 15, 21, 43, 36, 49, 17, 7], [15, 43, 3, 35, 2, 41, 1, 30, 32, 25, 14, 36, 7, 33, 24, 16], [17, 34, 13, 28, 30, 2, 32, 23, 40, 37, 1, 48, 5, 26, 38, 4], [13, 11, 39, 36, 22, 9, 43, 12, 48, 44, 18, 27, 30, 32, 3, 23], [0, 12, 47, 30, 3, 16, 25, 9, 34, 39, 27, 26, 44, 38, 7, 35], [43, 28, 30, 44, 17, 48, 10, 11, 12, 36, 42, 26, 2, 32, 23, 9], [29, 26, 34, 45, 0, 2, 8, 24, 48, 46, 23, 6, 36, 25, 40, 4], [38, 32, 18, 11, 39, 8, 15, 12, 33, 30, 29, 10, 40, 5, 23, 44], [31, 16, 21, 11, 19, 35, 42, 34, 48, 29, 38, 8, 3, 46, 13, 4], [14, 3, 18, 10, 37, 32, 34, 6, 31, 27, 2, 42, 49, 20, 21, 43], [31, 2, 33, 44, 43, 30, 19, 37, 13, 14, 28, 0, 36, 47, 4, 25], [28, 1, 25, 34, 49, 29, 24, 33, 48, 19, 39, 36, 0, 7, 14, 4], [44, 18, 16, 8, 22, 0, 4, 40, 43, 13, 45, 47, 36, 21, 12, 30], [34, 41, 30, 26, 24, 2, 0, 36, 1, 33, 18, 46, 27, 10, 6, 47], [47, 23, 27, 15, 40, 38, 21, 7, 41, 4, 34, 49, 8, 6, 22, 1], [36, 10, 19, 16, 11, 29, 28, 44, 4, 9, 40, 45, 26, 48, 46, 2], [48, 42, 10, 22, 8, 30, 15, 19, 31, 34, 13, 40, 0, 49, 12, 33], [36, 20, 9, 12, 21, 17, 32, 30, 39, 24, 10, 41, 0, 40, 11, 46], [17, 28, 0, 1, 22, 40, 4, 46, 38, 35, 29, 14, 23, 44, 33, 7], [37, 19, 45, 17, 26, 43, 2, 7, 46, 13, 0, 27, 33, 44, 29, 6], [12, 0, 6, 15, 25, 40, 48, 38, 28, 36, 5, 18, 23, 39, 4, 41], [4, 49, 40, 10, 30, 19, 43, 13, 46, 42, 22, 0, 7, 41, 20, 21], [37, 7, 48, 3, 40, 33, 34, 18, 19, 8, 5, 31, 42, 12, 28, 23], [12, 28, 23, 46, 34, 7, 26, 49, 35, 0, 5, 4, 19, 25, 38, 40], [44, 48, 18, 35, 17, 30, 22, 33, 11, 40, 28, 7, 8, 46, 6, 13]], "card": "SACHUNTERRICHT-BINGO"}, {"id": "koerper", "name": "Der menschliche Körper", "topics": {"V": ["Verdauung", "fde9d3", "b35c0f"], "A": ["Atmung", "dce6fa", "2b4c8c"], "B": ["Herz & Blut", "fadbdd", "b3262e"], "S": ["Knochen & Muskeln", "ece7df", "6b5a45"], "N": ["Sinne & Gehirn", "e9dff7", "6a3fa0"]}, "bank": [["V", "Mund", ["Wo beginnt die Verdauung?", "Wo wird das Essen gekaut?"]], ["V", "Zähne", ["Womit zerkleinern wir das Essen?", "Was putzen wir mindestens zweimal am Tag?"]], ["V", "Speichel", ["Welche Flüssigkeit im Mund macht das Essen weich und rutschig?"]], ["V", "Speiseröhre", ["Durch welchen Schlauch rutscht das Essen vom Mund in den Magen?"]], ["V", "Magen", ["In welchem Organ wird das Essen mit Magensaft vermischt?", "Welches Organ knurrt, wenn wir Hunger haben?"]], ["V", "Dünndarm", ["Welcher Teil des Darms ist der längste – mehrere Meter lang?", "Wo gehen die Nährstoffe aus dem Essen ins Blut über?"]], ["V", "Dickdarm", ["In welchem Teil des Darms wird dem Essensbrei Wasser entzogen?"]], ["V", "Leber", ["Welches ist das größte Organ im Bauch?", "Welches Organ im Bauch reinigt das Blut von Giftstoffen?"]], ["V", "Nährstoffe", ["Was holt der Körper aus dem Essen heraus, um Kraft zu bekommen?"]], ["V", "Verdauung", ["Wie nennt man den Weg des Essens durch den Körper, bei dem es zerlegt wird?"]], ["A", "Nase", ["Wodurch atmen wir am besten ein, weil die Luft dort gewärmt und gereinigt wird?", "Womit riechen wir?"]], ["A", "Luftröhre", ["Durch welches Rohr strömt die Luft vom Hals in die Lunge?"]], ["A", "Lunge", ["Mit welchem Organ atmen wir?", "Welches Organ hat zwei Flügel und liegt im Brustkorb?"]], ["A", "Sauerstoff", ["Welchen Teil der Luft braucht unser Körper zum Leben?", "Was nimmt das Blut in der Lunge aus der Luft auf?"]], ["A", "Kohlendioxid", ["Welches Gas atmen wir aus?"]], ["A", "Zwerchfell", ["Welcher Muskel unter der Lunge hilft uns beim Atmen?"]], ["A", "Einatmen", ["Wie nennt man es, wenn Luft in die Lunge strömt?"]], ["A", "Ausatmen", ["Wie nennt man es, wenn Luft aus der Lunge herausströmt?"]], ["A", "Bronchien", ["Wie heißen die Äste, in die sich die Luftröhre in der Lunge teilt?"]], ["A", "Husten", ["Was machen wir, um Staub oder Schleim aus der Luftröhre zu bekommen?"]], ["B", "Herz", ["Welches Organ pumpt das Blut durch den Körper?", "Welcher Muskel schlägt Tag und Nacht ohne Pause?"]], ["B", "Blut", ["Welche rote Flüssigkeit fließt durch unsere Adern?"]], ["B", "Adern", ["Wie nennt man die Röhren, in denen das Blut durch den Körper fließt?"]], ["B", "Puls", ["Was kann man am Handgelenk oder am Hals fühlen und zählen?", "Wie nennt man das Klopfen des Herzens, das man am Handgelenk spürt?"]], ["B", "Blutkreislauf", ["Wie nennt man den Weg des Blutes vom Herzen durch den Körper und wieder zurück?"]], ["B", "Rote Blutkörperchen", ["Welche Blutzellen bringen den Sauerstoff in den ganzen Körper?"]], ["B", "Weiße Blutkörperchen", ["Welche Blutzellen kämpfen gegen Krankheitserreger?"]], ["B", "Blutplättchen", ["Welche Teile des Blutes helfen, eine Wunde zu verschließen?"]], ["B", "Arterien", ["Wie heißen die Adern, die das Blut vom Herzen wegbringen?"]], ["B", "Venen", ["Wie heißen die Adern, die das Blut zum Herzen zurückbringen?"]], ["B", "Faust", ["Wie groß ist dein Herz ungefähr? So groß wie deine …"]], ["S", "Skelett", ["Wie nennt man alle Knochen zusammen?"]], ["S", "Schädel", ["Welcher Knochen schützt das Gehirn?"]], ["S", "Wirbelsäule", ["Welche Knochenkette hält unseren Rücken aufrecht?"]], ["S", "Rippen", ["Welche Knochen schützen Herz und Lunge wie ein Käfig?"]], ["S", "Muskeln", ["Was brauchen wir, um unsere Knochen zu bewegen?"]], ["S", "Gelenk", ["Wie heißt die bewegliche Verbindung zwischen zwei Knochen, zum Beispiel das Knie?"]], ["S", "Oberschenkelknochen", ["Wie heißt der längste Knochen im Körper?"]], ["S", "Kalzium", ["Welcher Stoff macht die Knochen stark und steckt zum Beispiel in Milch und Käse?"]], ["S", "über 200", ["Wie viele Knochen hat ein Erwachsener ungefähr?"]], ["N", "Augen", ["Womit sehen wir?"]], ["N", "Ohren", ["Womit hören wir?"]], ["N", "Haut", ["Womit fühlen wir Wärme, Kälte und Schmerz?", "Welches ist das größte Organ unseres Körpers?"]], ["N", "Zunge", ["Womit schmecken wir süß, sauer, salzig und bitter?", "Welcher Muskel im Mund schiebt das Essen hin und her?"]], ["N", "5", ["Wie viele Sinne hat der Mensch?"]], ["N", "Gehirn", ["Welches Organ im Kopf steuert den ganzen Körper?", "Womit denken wir?"]], ["N", "Pupille", ["Wie heißt das schwarze Loch in der Mitte des Auges?"]], ["N", "Nerven", ["Was leitet Nachrichten vom Körper zum Gehirn und zurück?"]]], "cards": [[18, 41, 32, 19, 29, 31, 40, 46, 34, 11, 6, 23, 2, 25, 20, 0], [35, 18, 8, 12, 40, 1, 4, 39, 44, 25, 29, 11, 14, 23, 32, 41], [22, 46, 11, 14, 9, 7, 28, 5, 47, 40, 26, 36, 45, 34, 18, 33], [4, 15, 46, 22, 25, 42, 43, 32, 9, 7, 27, 31, 10, 5, 38, 16], [12, 23, 6, 46, 42, 11, 35, 47, 37, 38, 31, 19, 29, 22, 3, 5], [33, 21, 47, 46, 1, 39, 31, 23, 17, 40, 6, 38, 10, 9, 30, 16], [33, 9, 36, 21, 32, 19, 24, 47, 38, 7, 45, 46, 17, 1, 22, 18], [2, 30, 43, 34, 9, 37, 29, 15, 13, 44, 23, 18, 41, 5, 47, 36], [2, 9, 3, 13, 25, 21, 47, 37, 41, 27, 10, 7, 17, 32, 38, 43], [43, 34, 33, 9, 7, 2, 30, 20, 46, 18, 39, 41, 40, 12, 15, 21], [19, 45, 18, 33, 9, 27, 44, 2, 40, 22, 32, 47, 20, 39, 10, 8], [18, 43, 39, 15, 38, 28, 0, 13, 44, 35, 1, 42, 7, 27, 45, 24], [14, 23, 38, 33, 1, 5, 41, 2, 26, 36, 12, 45, 19, 27, 21, 43], [6, 18, 31, 33, 0, 47, 11, 23, 32, 30, 5, 21, 14, 35, 41, 42], [29, 23, 32, 34, 19, 44, 31, 14, 45, 4, 11, 43, 1, 0, 35, 21], [14, 3, 18, 31, 41, 7, 12, 38, 24, 20, 43, 25, 44, 39, 4, 47], [36, 11, 5, 15, 31, 46, 47, 26, 0, 24, 6, 10, 32, 12, 44, 22], [41, 45, 37, 15, 14, 47, 32, 22, 0, 34, 13, 3, 5, 44, 25, 20], [31, 47, 15, 2, 27, 17, 33, 8, 19, 1, 24, 46, 37, 22, 45, 16], [36, 41, 9, 17, 8, 24, 27, 20, 32, 39, 18, 45, 0, 35, 13, 46], [1, 22, 15, 3, 9, 14, 47, 42, 39, 24, 12, 30, 31, 45, 38, 4], [24, 42, 0, 31, 26, 11, 35, 45, 4, 18, 44, 32, 34, 7, 17, 23], [25, 6, 26, 33, 21, 15, 45, 9, 16, 36, 12, 7, 31, 43, 46, 2], [12, 45, 25, 36, 1, 34, 14, 24, 23, 0, 4, 10, 46, 26, 40, 37], [19, 7, 5, 40, 34, 26, 15, 41, 35, 46, 39, 30, 24, 14, 6, 18], [31, 18, 37, 2, 45, 23, 24, 5, 34, 46, 25, 1, 15, 11, 44, 19], [44, 14, 26, 6, 38, 10, 11, 31, 27, 7, 46, 9, 39, 16, 20, 47], [32, 39, 19, 5, 3, 12, 0, 43, 42, 14, 26, 47, 2, 21, 33, 28], [35, 43, 26, 27, 10, 6, 32, 3, 14, 46, 42, 23, 41, 18, 39, 0], [40, 21, 34, 3, 24, 14, 33, 46, 8, 27, 38, 17, 4, 16, 45, 13]], "card": "KÖRPER-BINGO"}];
+{
+const $=s=>document.querySelector(s);
+const KEYS={welt:"sach-bingo-v1",koerper:"sach-bingo-koerper-v1"};
+let G,BANK,CARDS,TP,KEY,S;
+const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));if(v&&Array.isArray(v.drawn))return v}catch(e){}return {drawn:[],shown:false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function pick(id){
+  G=GAMES.find(x=>x.id===id)||GAMES[0];BANK=G.bank;CARDS=G.cards;TP=G.topics;KEY=KEYS[G.id];S=load(KEY);
+  try{localStorage.setItem("sach-bingo-game",G.id)}catch(e){}
+  $('#games').innerHTML=GAMES.map(x=>`<button data-g="${x.id}" aria-pressed="${x.id===G.id}">${esc(x.name)}</button>`).join('');
+  $('#nr').max=CARDS.length;$('#nr').placeholder=`1–${CARDS.length}`;$('#nr').value="";
+  $('#cardview').innerHTML=`Die Nummer steht oben rechts auf jeder Karte mit der Überschrift <b>${esc(G.card)}</b>. Rot eingekreist = schon gefragt.`;
+  $('#match').textContent=`Passt zu den ${CARDS.length} gedruckten Karten „${G.card}“ (PDF). ${BANK.length} Antworten, ${BANK.reduce((n,b)=>n+b[2].length,0)} Fragen. Jede Antwort kommt pro Spiel nur einmal dran; die Frage dazu wird zufällig gewählt.`;
+  render(false);
+}
+const chip=k=>`<span class="chip" style="background:#${TP[k][1]}">${esc(TP[k][0])}</span>`;
+const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function render(anim){
+  const n=S.drawn.length,cur=S.drawn[n-1];
+  $('#start').hidden=n>0;$('#q').hidden=n===0;
+  $('#back').disabled=n===0;$('#show').disabled=n===0;
+  $('#next').disabled=n>=BANK.length;
+  $('#count').textContent=n?`Frage ${n} von ${BANK.length}`:"";
+  if(cur){
+    const [ai,qi]=cur,[k,ans,qs]=BANK[ai];
+    $('#topic').innerHTML=chip(k);
+    $('#q').textContent=qs[qi];
+    $('#a').textContent=ans;
+    $('#a').className=S.shown?"":"hide";
+    $('#show').textContent=S.shown?"🙈 Antwort verstecken":"👁 Antwort zeigen";
+    if(anim){const q=$('#q');q.classList.remove('pop');void q.offsetWidth;q.classList.add('pop')}
+  }else{$('#topic').innerHTML="";$('#a').className="hide"}
+  if(n>=BANK.length)$('#count').textContent=`Alle ${BANK.length} Fragen gestellt`;
+  $('#hc').textContent=n?`(${n})`:"";
+  $('#hist').innerHTML=S.drawn.map(([ai,qi])=>`<li>${esc(BANK[ai][2][qi])} → <b>${esc(BANK[ai][1])}</b></li>`).join('');
+  $('#hist').scrollTop=1e6;
+  if($('#nr').value)check(true);
+}
+function next(){
+  const used=new Set(S.drawn.map(d=>d[0]));
+  const free=BANK.map((_,i)=>i).filter(i=>!used.has(i));
+  if(!free.length)return;
+  const ai=free[Math.floor(Math.random()*free.length)];
+  const qi=Math.floor(Math.random()*BANK[ai][2].length);
+  S.drawn.push([ai,qi]);S.shown=false;save();render(true);
+}
+function back(){S.drawn.pop();S.shown=false;save();render(false)}
+function toggle(){if(!S.drawn.length)return;S.shown=!S.shown;save();render(false)}
+
+function lines(mode){
+  const L=[];for(let r=0;r<4;r++)L.push([0,1,2,3].map(c=>r*4+c));
+  if(mode!=="h")for(let c=0;c<4;c++)L.push([0,1,2,3].map(r=>r*4+c));
+  if(mode==="all"){L.push([0,5,10,15]);L.push([3,6,9,12])}
+  return L;
+}
+function check(quiet){
+  const nr=parseInt($('#nr').value,10);
+  if(!(nr>=1&&nr<=CARDS.length)){if(!quiet)$('#cardview').innerHTML=`<span class="no">Bitte eine Nummer von 1 bis ${CARDS.length} eingeben.</span>`;return}
+  const used=new Set(S.drawn.map(d=>d[0])),card=CARDS[nr-1];
+  const on=card.map(ai=>used.has(ai));
+  const full=on.every(Boolean);
+  const got=lines($('#lmode').value).filter(l=>l.every(i=>on[i])).length;
+  const v=full?'<span class="ok">✅ BINGO! Die ganze Karte stimmt.</span>'
+    :got?`<span class="ok">✅ Linie stimmt! (${got} ${got>1?"Linien":"Linie"})</span>`
+    :`<span class="no">❌ Noch keine Linie – ${on.filter(Boolean).length} von 16 Feldern gefragt.</span>`;
+  $('#cardview').innerHTML=`<div class="card">${card.map((ai,i)=>`<div class="cell${on[i]?" on":""}" style="background:#${TP[BANK[ai][0]][1]}">${esc(BANK[ai][1])}</div>`).join('')}</div><div class="verdict">Karte ${nr}: ${v}</div>`;
+}
+function fs(){
+  const el=document.documentElement;
+  try{
+    if(document.fullscreenElement){document.exitFullscreen()}
+    else if(el.requestFullscreen){el.requestFullscreen().catch(()=>document.body.classList.toggle('fs'))}
+    else document.body.classList.toggle('fs');
+  }catch(e){document.body.classList.toggle('fs')}
+}
+document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
+$('#next').addEventListener('click',next);
+$('#back').addEventListener('click',back);
+$('#show').addEventListener('click',toggle);
+$('#fsb').addEventListener('click',fs);
+$('#neu').addEventListener('click',()=>{$('#modal').hidden=false});
+$('#mno').addEventListener('click',()=>{$('#modal').hidden=true});
+$('#myes').addEventListener('click',()=>{S={drawn:[],shown:false};save();$('#modal').hidden=true;$('#cardview').innerHTML='<span class="tiny">Neues Spiel gestartet.</span>';render(false)});
+$('#chk').addEventListener('click',()=>check(false));
+$('#nr').addEventListener('keydown',e=>{if(e.key==="Enter")check(false)});
+$('#lmode').addEventListener('change',()=>check(true));
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,select,textarea')||!$('#modal').hidden)return;
+  if(e.key===" "||e.key==="ArrowRight"){e.preventDefault();next()}
+  else if(e.key==="ArrowLeft")back();
+  else if(e.key==="a"||e.key==="A")toggle();
+  else if(e.key==="f"||e.key==="F")fs();
+});
+$('#games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)pick(b.dataset.g)});
+let start="welt";try{start=localStorage.getItem("sach-bingo-game")||"welt"}catch(e){}
+pick(start);
+}
+</script>
+</body>
+</html>

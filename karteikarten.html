@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Englisch-Karteikarten</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#dde1ea;--accent:#d93b3b;--soft:#fdeeee;--blue:#3b4cca;--bsoft:#eceefc;--ok:#2e9e5b;--okbg:#e4f6ea;--bad:#d9433a;--badbg:#fde8e6;--gold:#f2a33a}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--accent:#ff7b7b;--soft:#3a2224;--blue:#8f9cff;--bsoft:#23284a;--okbg:#17301f;--badbg:#3a1c1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:18px}
+h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600;font-size:15px}
+.chips span em{font-style:normal;font-size:12px;color:var(--mute);font-weight:500}
+.chips input:checked+span{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.chips input:checked+span em{color:var(--accent)}
+.chips input:focus-visible+span{outline:3px solid var(--accent)}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.modes label{cursor:pointer}.modes input{position:absolute;opacity:0;pointer-events:none}
+.modes span{display:block;height:100%;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.modes span b{display:block;font-size:17px;margin:2px 0}.modes span small{color:var(--mute);font-size:13px}
+.modes span i{font-style:normal;font-size:26px}
+.modes input:checked+span{border-color:var(--accent);background:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols2{grid-template-columns:1fr}}
+.mini{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 12px;font-size:14px;cursor:pointer}
+.btn{border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:20px;font-weight:700;padding:14px 24px;cursor:pointer;touch-action:manipulation}
+.btn.sec{background:var(--bsoft);color:var(--blue)}
+.btn.big{width:100%;font-size:24px;padding:18px}
+.btn:disabled{opacity:.35;cursor:default}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px}
+/* Kopfzeile im Spiel */
+.hud{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.1}.stat small{color:var(--mute);font-size:12px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+/* Karte */
+.scene{perspective:1400px;width:min(620px,100%);height:min(380px,58vh);margin:0 auto;cursor:pointer}
+.fc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}
+.fc.flip{transform:rotateY(180deg)}.fc.nt{transition:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;border:3px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.face.back{transform:rotateY(180deg);border-color:var(--blue);background:linear-gradient(180deg,var(--bsoft),var(--card))}
+.face .tag{position:absolute;top:12px;left:16px;font-size:13px;color:var(--mute);font-weight:600}
+.em{font-size:clamp(90px,22vw,150px);line-height:1.05}
+.dg{font-size:clamp(90px,22vw,150px);line-height:1;font-weight:800;color:var(--accent)}
+.wd{font-size:clamp(40px,9vw,66px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.de{font-size:clamp(20px,4vw,28px);color:var(--mute);font-weight:600}
+.im{display:flex;align-items:center;justify-content:center}.im svg{width:clamp(140px,32vw,230px);height:auto;display:block}.back .im svg{width:clamp(80px,16vw,120px)}.prompt .im svg{width:clamp(120px,26vw,190px)}.mc .s2 .im svg{width:80%;height:auto;margin:auto}.mc .s2 .im{width:100%;height:100%}.pc .im svg{width:34mm}.pc.fd .im svg{width:28mm}
+.back .em,.back .dg{font-size:clamp(54px,12vw,84px)}
+.hint{text-align:center;color:var(--mute);margin:10px 0 0;font-size:14px}
+.ctl{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.ctl .btn{min-width:150px}
+.btn.no{background:var(--badbg);color:var(--bad)}.btn.yes{background:var(--ok)}
+.say{border:0;background:var(--bsoft);color:var(--blue);border-radius:50%;width:58px;height:58px;font-size:26px;cursor:pointer}
+.quit{margin-top:16px;text-align:center}
+/* Quiz */
+.prompt{background:var(--card);border:3px solid var(--line);border-radius:24px;min-height:min(300px,42vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;transition:background .15s,border-color .15s}
+.prompt.ok{background:var(--okbg);border-color:var(--ok)}.prompt.bad{background:var(--badbg);border-color:var(--bad)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opts button{font-size:clamp(22px,4.5vw,32px);font-weight:700;padding:18px 10px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.opts button:disabled{cursor:default}
+.fb{min-height:30px;text-align:center;margin-top:10px;font-size:20px;font-weight:700}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.pop{position:fixed;left:50%;top:28%;transform:translateX(-50%);font-size:42px;font-weight:800;color:var(--gold);pointer-events:none;animation:up .9s ease-out forwards;z-index:9}
+@keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-70px)}}
+/* Schreiben */
+.boxes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.boxes button{width:clamp(40px,8vw,58px);height:clamp(50px,10vw,68px);border:0;border-bottom:4px solid var(--ink);background:var(--card);border-radius:8px 8px 0 0;font-size:clamp(28px,6vw,40px);font-weight:800;color:var(--ink);cursor:pointer}
+.boxes button.lk{border-color:var(--ok);color:var(--ok);background:var(--okbg)}.boxes button.wr{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.tiles button{width:clamp(48px,10vw,64px);height:clamp(48px,10vw,64px);border-radius:14px;border:2px solid var(--blue);background:var(--bsoft);color:var(--blue);font-size:clamp(26px,5.5vw,34px);font-weight:800;cursor:pointer;touch-action:manipulation}
+.tiles button:disabled{opacity:.18;cursor:default}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* Memory */
+.teams{display:flex;gap:10px;margin-bottom:12px}
+.team{flex:1;border:3px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:var(--card)}
+.team b{display:block;font-size:28px}.team.on{border-color:var(--accent);background:var(--soft)}
+.mg{display:grid;gap:10px}
+.mc{aspect-ratio:1/1;perspective:900px;cursor:pointer;border:0;padding:0;background:none}
+.mc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .4s}
+.mc.open .in,.mc.done .in{transform:rotateY(180deg)}
+.mc .s{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:4px;text-align:center}
+.mc .s1{background:repeating-linear-gradient(45deg,var(--blue) 0 10px,#5463d6 10px 20px);color:#fff;font-size:clamp(26px,5vw,44px);font-weight:800;border:3px solid var(--blue)}
+.mc .s2{transform:rotateY(180deg);background:var(--card);border:3px solid var(--line);color:var(--ink)}
+.mc.done .s2{border-color:var(--ok);background:var(--okbg)}
+.mc .s2 .em{font-size:clamp(34px,8vw,68px)}.mc .s2 .dg{font-size:clamp(30px,7vw,60px)}.mc .s2 .wd{font-size:clamp(14px,2.8vw,26px);overflow-wrap:normal;hyphens:auto}
+/* Ende */
+.stars{font-size:56px;text-align:center;letter-spacing:6px}
+.bigt{font-size:40px;font-weight:800;text-align:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.grid3 div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}.grid3 b{display:block;font-size:24px}.grid3 small{color:var(--mute)}
+.wrong{display:flex;flex-wrap:wrap;gap:8px}.wrong span{background:var(--badbg);border-radius:10px;padding:5px 10px;font-weight:600}
+/* Drucken */
+.ptool{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 12px}
+#sheets{overflow-x:auto}
+.sheet{background:#fff;color:#111;width:210mm;height:297mm;margin:0 auto 18px;padding:10mm;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.15);font-family:Helvetica,Arial,sans-serif;display:grid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet.dx{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}
+.sheet.fo{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr)}
+.pc{border:1px dashed #aaa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:4mm;overflow:hidden}
+.pc .em{font-size:64px}.pc .dg{font-size:66px;color:#d93b3b}.pc .wd{font-size:30px;color:#111}.pc .de{font-size:16px;color:#555}
+.pc.fd{display:grid;grid-template-columns:1fr 1fr;padding:0}.pc.fd>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3mm;height:100%}
+.pc.fd>div:first-child{border-right:1.5px dashed #d93b3b}
+.pc.fd .em{font-size:52px}.pc.fd .dg{font-size:54px}.pc.fd .wd{font-size:26px}
+.sf{position:absolute;bottom:3mm;left:0;right:0;text-align:center;font-size:9px;color:#888}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}body>.wrap>section:not(#print),.ptool{display:none!important}.wrap{padding:0;max-width:none}#sheets{overflow:visible}.sheet{margin:0;box-shadow:none;height:296.5mm;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== EINSTELLUNGEN ===== -->
+<section id="setup">
+ <h1>🇬🇧 Englisch-Karteikarten</h1>
+ <p class="sub">Wörter lernen, im Quiz testen, buchstabieren, Memory spielen oder Karten zum Ausschneiden drucken. Über 800 Wörter in 47 Themen. Funktioniert am Smartboard und am Tablet.</p>
+
+ <div class="card"><h2>1. Was machen wir?</h2>
+  <div class="modes" id="modes">
+   <label><input type="radio" name="mode" value="lernen"><span><i>🃏</i><b>Lernen</b><small>Karte umdrehen: Weiß ich / Nochmal</small></span></label>
+   <label><input type="radio" name="mode" value="quiz"><span><i>🎯</i><b>Quiz</b><small>4 Antworten, Punkte und Serien</small></span></label>
+   <label><input type="radio" name="mode" value="schreiben"><span><i>✍️</i><b>Buchstabieren</b><small>Wort aus Buchstaben bauen</small></span></label>
+   <label><input type="radio" name="mode" value="memory"><span><i>🧠</i><b>Memory</b><small>Paare finden, auch mit 2 Teams</small></span></label>
+   <label><input type="radio" name="mode" value="drucken"><span><i>🖨️</i><b>Drucken</b><small>Karten auf A4 zum Ausschneiden</small></span></label>
+  </div></div>
+
+ <div class="card"><h2>2. Welche Wörter?</h2>
+  <div class="row"><button class="mini" id="t-all">Alle</button><button class="mini" id="t-none">Keine</button><span class="note" id="tcount" style="margin:0"></span></div>
+  <div class="chips" id="themen"></div>
+  <label class="chk" style="margin-top:12px"><input type="checkbox" id="hardOnly"> <span>⭐ Nur schwierige Wörter üben <b id="hardN"></b></span></label>
+  <p class="note">Schwierige Wörter: alles, was bei „Nochmal“, im Quiz oder beim Buchstabieren falsch war. Sie bleiben in diesem Browser gespeichert. <button class="mini" id="hardClear" style="padding:2px 8px;font-size:12px">Liste leeren</button></p>
+ </div>
+
+ <div class="cols2">
+  <div class="card"><h2>3. Was steht vorne?</h2>
+   <div class="chips" id="dirs">
+    <label><input type="radio" name="dir" value="bild"><span>🖼️ Bild → English</span></label>
+    <label><input type="radio" name="dir" value="deen"><span>🇩🇪 Deutsch → English</span></label>
+    <label><input type="radio" name="dir" value="ende"><span>🇬🇧 English → Deutsch</span></label>
+   </div>
+   <p class="note">Bei Wörtern ohne Bild (Wochentage, Monate) steht vorne das deutsche Wort.</p></div>
+  <div class="card"><h2>4. Wie viele?</h2>
+   <div class="chips" id="nrow">
+    <label><input type="radio" name="n" value="10"><span>10</span></label>
+    <label><input type="radio" name="n" value="20"><span>20</span></label>
+    <label><input type="radio" name="n" value="0"><span>Alle</span></label></div>
+   <div id="mrow" hidden>
+    <div class="chips"><label><input type="radio" name="pairs" value="6"><span>6 Paare</span></label><label><input type="radio" name="pairs" value="8"><span>8 Paare</span></label><label><input type="radio" name="pairs" value="10"><span>10 Paare</span></label><label><input type="radio" name="pairs" value="12"><span>12 Paare</span></label></div>
+    <div class="chips" style="margin-top:8px"><label><input type="radio" name="teams" value="1"><span>👤 Allein</span></label><label><input type="radio" name="teams" value="2"><span>👥 2 Teams</span></label></div>
+   </div>
+   <label class="chk" style="margin-top:12px"><input type="checkbox" id="speak"> <span>🔊 Englische Wörter vorlesen</span></label>
+   <label class="chk" hidden><input type="checkbox" id="img"> <span>🖍️ Zeichnungen statt Emojis (Probe: Schulsachen, Katze, Hund)</span></label>
+  </div>
+ </div>
+ <button class="btn big" id="start">Los geht's!</button>
+</section>
+
+<!-- ===== LERNEN ===== -->
+<section id="learn" hidden>
+ <div class="hud"><div class="stat"><b id="l-left">0</b><small>Karten übrig</small></div><div class="stat"><b id="l-ok">0</b><small>✅ gewusst</small></div><div class="stat"><b id="l-again">0</b><small>🔁 nochmal</small></div></div>
+ <div class="bar"><i id="l-bar"></i></div>
+ <div class="scene" id="scene"><div class="fc" id="fc"><div class="face front" id="ff"></div><div class="face back" id="fb2"></div></div></div>
+ <p class="hint" id="l-hint">Tippe auf die Karte, um sie umzudrehen (Leertaste).</p>
+ <div class="ctl"><button class="btn no" id="l-no" disabled>🔁 Nochmal</button><button class="say" id="l-say" title="Vorlesen">🔊</button><button class="btn yes" id="l-yes" disabled>✅ Weiß ich</button></div>
+ <div class="quit"><button class="mini" data-quit>Beenden</button></div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section id="quiz" hidden>
+ <div class="hud"><div class="stat"><b id="q-pts">0</b><small>Punkte</small></div><div class="stat"><b id="q-str">0</b><small>Serie 🔥</small></div><div class="stat"><b id="q-left">0</b><small>Fragen übrig</small></div></div>
+ <div class="bar"><i id="q-bar"></i></div>
+ <div class="prompt" id="q-prompt"></div>
+ <div class="opts" id="q-opts"></div>
+ <div class="fb" id="q-fb"></div>
+ <div class="quit"><button class="mini" data-quit>Beenden</button></div>
+</section>
+
+<!-- ===== BUCHSTABIEREN ===== -->
+<section id="write" hidden>
+ <div class="hud"><div class="stat"><b id="w-pts">0</b><small>Punkte</small></div><div class="stat"><b id="w-ok">0</b><small>✅ richtig</small></div><div class="stat"><b id="w-left">0</b><small>Wörter übrig</small></div></div>
+ <div class="bar"><i id="w-bar"></i></div>
+ <div class="prompt" id="w-prompt" style="min-height:min(240px,34vh)"></div>
+ <div class="boxes" id="w-boxes"></div>
+ <div class="tiles" id="w-tiles"></div>
+ <div class="fb" id="w-fb"></div>
+ <div class="ctl"><button class="btn sec" id="w-hint">💡 Tipp</button><button class="say" id="w-say" title="Vorlesen">🔊</button><button class="btn sec" id="w-skip">⏭️ Weiter</button></div>
+ <div class="quit"><button class="mini" data-quit>Beenden</button></div>
+</section>
+
+<!-- ===== MEMORY ===== -->
+<section id="memory" hidden>
+ <div class="teams" id="m-teams"></div>
+ <div class="mg" id="m-grid"></div>
+ <div class="quit"><button class="mini" data-quit>Beenden</button></div>
+</section>
+
+<!-- ===== ENDE ===== -->
+<section id="end" hidden>
+ <h1 style="text-align:center" id="e-title">Geschafft! 🎉</h1>
+ <div class="card"><div class="stars" id="e-stars"></div><div class="bigt" id="e-big"></div><p class="note" id="e-rec" style="text-align:center"></p><div class="grid3" id="e-grid"></div></div>
+ <div class="card" id="e-wcard"><h2>Das üben wir noch</h2><div class="wrong" id="e-wrong"></div></div>
+ <div class="row"><button class="btn" id="again">Nochmal</button><button class="btn sec" id="e-hard" hidden>⭐ Nur diese Wörter</button><button class="btn sec" data-quit>Einstellungen</button></div>
+</section>
+
+<!-- ===== DRUCKEN ===== -->
+<section id="print" hidden>
+ <div class="ptool">
+  <div class="row"><button class="btn" id="p-go">🖨️ Drucken / PDF</button><button class="btn sec" data-quit>← Zurück</button></div>
+  <div class="chips" id="p-lay">
+   <label><input type="radio" name="lay" value="fo"><span>✂️ Zum Falten (8 pro Blatt)</span></label>
+   <label><input type="radio" name="lay" value="dx"><span>🔄 Vorder- und Rückseite (12 pro Blatt)</span></label></div>
+  <p class="note" id="p-note"></p>
+ </div>
+ <div id="sheets"></div>
+</section>
+</div>
+
+<script src="vokabeln.js"></script>
+<script src="bilder.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[rnd(0,a.length-1)];
+const shf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===== WORTSCHATZ (gleich wie in den Englisch-Arbeitsblättern) ===== */
+const EU=VOK.map(t=>[t[0],t[1],t[2],t[4]]),IMG=window.VOK_IMG||{};
+const W0=[];EU.forEach(([id,,,s])=>s.split(';').forEach(x=>{const [en,de,v]=x.split('|');W0.push({en,de,v,u:id,np:!v})}));
+const setNP=()=>W0.forEach(w=>w.np=!(w.v||(S.img&&IMG[w.en])));
+
+/* ===== EINSTELLUNGEN ===== */
+const DEF={mode:'lernen',t:['farben','haustiere','bauernhof','familie','schule','obst'],dir:'bild',n:'10',pairs:'8',teams:'1',speak:true,lay:'fo',img:true};
+let S=DEF;try{S=Object.assign({},DEF,JSON.parse(store.get('kk_set')||'{}'))}catch(e){}
+const saveS=()=>store.set('kk_set',JSON.stringify(S));
+let HARD=new Set();try{HARD=new Set(JSON.parse(store.get('kk_hard')||'[]'))}catch(e){}
+const saveH=()=>{store.set('kk_hard',JSON.stringify([...HARD]));$('#hardN').textContent=`(${HARD.size})`};
+const hard=w=>{HARD.add(w.en);saveH()},easy=w=>{if(HARD.delete(w.en))saveH()};
+
+$('#themen').innerHTML=EU.map(([id,lab,ic,s])=>`<label><input type="checkbox" name="t" value="${id}" ${S.t.includes(id)?'checked':''}><span>${ic} ${lab} <em>${s.split(';').length}</em></span></label>`).join('');
+const setR=(n,v)=>{const r=$(`[name=${n}][value="${v}"]`)||$(`[name=${n}]`);r.checked=true};
+setR('mode',S.mode);setR('dir',S.dir);setR('n',S.n);setR('pairs',S.pairs);setR('teams',S.teams);setR('lay',S.lay);$('#speak').checked=S.speak;S.img=true;$('#img').checked=true;
+const val=n=>$(`[name=${n}]:checked`).value;
+function readS(){S={mode:val('mode'),t:$$('[name=t]:checked').map(c=>c.value),dir:val('dir'),n:val('n'),pairs:val('pairs'),teams:val('teams'),speak:$('#speak').checked,lay:val('lay'),img:$('#img').checked};saveS();setNP();ui()}
+function ui(){const m=S.mode;$('#nrow').hidden=m==='memory';$('#mrow').hidden=m!=='memory';
+  $('#start').textContent=m==='drucken'?'🖨️ Karten erstellen':"Los geht's!";
+  const n=pool().length;$('#tcount').textContent=n?`${n} Wörter ausgewählt`:'Noch keine Wörter ausgewählt';}
+$('#setup').addEventListener('change',readS);
+$('#t-all').onclick=()=>{$$('[name=t]').forEach(c=>c.checked=true);readS()};
+$('#t-none').onclick=()=>{$$('[name=t]').forEach(c=>c.checked=false);readS()};
+$('#hardOnly').onchange=ui;
+$('#hardClear').onclick=()=>{if(HARD.size&&confirm('Liste der schwierigen Wörter wirklich leeren?')){HARD.clear();saveH();ui()}};
+setNP();saveH();ui();
+
+function pool(){const seen=new Set();let A=$('#hardOnly').checked?W0.filter(w=>HARD.has(w.en)):W0.filter(w=>S.t.includes(w.u));
+  return A.filter(w=>seen.has(w.en)?0:(seen.add(w.en),1))}
+
+/* ===== VORLESEN ===== */
+let VO=null;const pickV=()=>{try{const v=speechSynthesis.getVoices();VO=v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
+const say=(t,force)=>{if(!S.speak&&!force)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(VO)u.voice=VO;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+
+/* ===== KARTENSEITEN ===== */
+const big=w=>S.img&&IMG[w.en]?`<div class="im">${IMG[w.en]}</div>`:/^\d+$/.test(w.v)?`<div class="dg">${w.v}</div>`:`<div class="em">${w.v}</div>`;
+const pic=w=>w.np?'':big(w);
+function frontH(w,tag){const t=s=>tag?`<span class="tag">${s}</span>`:'';
+  if(S.dir==='ende')return t('🇬🇧 English')+`<div class="wd">${esc(w.en)}</div>`;
+  if(S.dir==='deen'||w.np)return t('🇩🇪 Deutsch')+`<div class="wd">${esc(w.de)}</div>`;
+  return t('🖼️ Was ist das?')+big(w)}
+function backH(w,tag){const t=s=>tag?`<span class="tag">${s}</span>`:'';
+  if(S.dir==='ende')return t('🇩🇪 Deutsch')+pic(w)+`<div class="wd">${esc(w.de)}</div>`;
+  if(S.dir==='deen')return t('🇬🇧 English')+pic(w)+`<div class="wd">${esc(w.en)}</div>`;
+  return t('🇬🇧 English')+`<div class="wd">${esc(w.en)}</div><div class="de">${esc(w.de)}</div>`}
+const target=w=>S.dir==='ende'?w.de:w.en;
+
+/* ===== ABLAUF ===== */
+const SECS=['setup','learn','quiz','write','memory','end','print'];
+const show=id=>{SECS.forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)};
+let CUR=null,LAST=null;
+function pop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),900)}
+const bar=(id,f)=>$(id).style.width=Math.round(f*100)+'%';
+function deckOf(A){const n=+S.n;return n?shf(A).slice(0,n):shf(A)}
+
+function start(words){
+  readS();let A=words||pool();
+  if(S.mode==='schreiben')A=A.filter(w=>/^[a-z]+$/i.test(w.en)&&w.en.length<=10);
+  const need=S.mode==='quiz'?2:S.mode==='memory'?3:1;
+  if(A.length<need){alert(S.mode==='schreiben'?'Für das Buchstabieren bitte Themen mit einfachen Wörtern wählen.':'Bitte mindestens ein Thema (mit genug Wörtern) auswählen.');return}
+  LAST=A;clearTimeout(CUR&&CUR.to);
+  ({lernen:lStart,quiz:qStart,schreiben:wStart,memory:mStart,drucken:pStart})[S.mode](A);
+}
+$('#start').onclick=()=>start();
+$('#again').onclick=()=>start(LAST);
+$$('[data-quit]').forEach(b=>b.onclick=()=>{if(CUR){CUR.over=1;clearTimeout(CUR.to)}try{speechSynthesis.cancel()}catch(e){}show('setup');ui()});
+
+function endScreen({title='Geschafft! 🎉',stars=null,big:bg='',rec='',grid=[],wrong=[]}){
+  $('#e-title').textContent=title;$('#e-stars').textContent=stars==null?'':'⭐'.repeat(stars)+'☆'.repeat(3-stars);$('#e-stars').hidden=stars==null;
+  $('#e-big').textContent=bg;$('#e-rec').textContent=rec;$('#e-grid').innerHTML=grid.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+  const W=[...new Map(wrong.map(w=>[w.en,w])).values()];$('#e-wcard').hidden=!W.length;
+  $('#e-wrong').innerHTML=W.map(w=>`<span>${w.np?'':w.v+' '}${esc(w.en)} – ${esc(w.de)}</span>`).join('');
+  $('#e-hard').hidden=!W.length;$('#e-hard').onclick=()=>start(W);
+  show('end');
+}
+
+/* ----- LERNEN ----- */
+function lStart(A){const deck=deckOf(A);CUR={deck,total:deck.length,ok:0,again:0,wrong:new Set(),wl:[],flipped:false};show('learn');lShow()}
+function lShow(){const L=CUR,w=L.deck[0];
+  $('#l-left').textContent=L.deck.length;$('#l-ok').textContent=L.ok;$('#l-again').textContent=L.again;bar('#l-bar',L.ok/L.total);
+  if(!w){const st=L.again===0?3:L.again<=L.total/3?2:1;return endScreen({stars:st,big:`${L.total} Karten gelernt`,grid:[[L.total,'Karten'],[L.ok-L.wrong.size,'sofort gewusst'],[L.again,'Mal nochmal']],wrong:L.wl})}
+  const fc=$('#fc');fc.classList.add('nt');fc.classList.remove('flip');$('#ff').innerHTML=frontH(w,1);$('#fb2').innerHTML=backH(w,1);void fc.offsetWidth;fc.classList.remove('nt');
+  L.flipped=false;$('#l-no').disabled=$('#l-yes').disabled=true;$('#l-hint').hidden=false;
+  if(S.dir==='ende')say(w.en)}
+function lFlip(){const L=CUR;if(!L||$('#learn').hidden)return;$('#fc').classList.toggle('flip');if(!L.flipped){L.flipped=true;$('#l-no').disabled=$('#l-yes').disabled=false;$('#l-hint').hidden=true;if(S.dir!=='ende')say(L.deck[0].en)}}
+function lYes(){const L=CUR;if(!L.flipped)return;const w=L.deck.shift();if(!L.wrong.has(w.en))easy(w);L.ok++;lShow()}
+function lNo(){const L=CUR;if(!L.flipped)return;const w=L.deck.shift();if(!L.wrong.has(w.en)){L.wrong.add(w.en);L.wl.push(w)}hard(w);L.again++;L.deck.splice(Math.min(3,L.deck.length),0,w);lShow()}
+$('#scene').onclick=lFlip;$('#l-yes').onclick=lYes;$('#l-no').onclick=lNo;
+$('#l-say').onclick=e=>{e.stopPropagation();if(CUR&&CUR.deck&&CUR.deck[0])say(CUR.deck[0].en,1)};
+
+/* ----- QUIZ ----- */
+function qStart(A){CUR={deck:deckOf(A),pool:A,i:0,pts:0,str:0,best:0,ok:0,bad:0,wl:[],lock:false};show('quiz');qNext()}
+function qHud(){const Q=CUR;$('#q-pts').textContent=Q.pts;$('#q-str').textContent=Q.str;$('#q-left').textContent=Q.deck.length-Q.i;bar('#q-bar',Q.i/Q.deck.length)}
+function qNext(){const Q=CUR;qHud();
+  if(Q.i>=Q.deck.length){const k=`kk_best_quiz`,old=+store.get(k)||0,rec=Q.pts>old;if(rec)store.set(k,Q.pts);const r=Q.ok/Q.deck.length;
+    return endScreen({stars:r>=.9?3:r>=.7?2:r>=.4?1:0,big:`${Q.pts} Punkte`,rec:rec&&Q.pts?'🏆 Neuer Rekord!':old?`Rekord: ${old} Punkte`:'',grid:[[Q.ok,'richtig'],[Q.bad,'falsch'],[Q.best,'längste Serie']],wrong:Q.wl})}
+  const w=Q.deck[Q.i],t=target(w),same=shf(Q.pool.filter(x=>x.u===w.u)),rest=shf(Q.pool),all=shf(W0),opts=[t];
+  for(const x of [...same,...rest,...all]){if(opts.length>=4)break;const v=target(x);if(!opts.includes(v))opts.push(v)}
+  Q.lock=false;$('#q-prompt').className='prompt';$('#q-prompt').innerHTML=frontH(w);$('#q-fb').textContent='';$('#q-fb').className='fb';
+  $('#q-opts').innerHTML=shf(opts).map((o,i)=>`<button data-v="${esc(o)}"><small style="opacity:.5;font-size:.55em">${i+1}</small> ${esc(o)}</button>`).join('');
+  if(S.dir==='ende')say(w.en)}
+function qAns(b){const Q=CUR;if(!Q||Q.lock||Q.over)return;Q.lock=true;const w=Q.deck[Q.i],t=target(w),ok=b.dataset.v===t;
+  $$('#q-opts button').forEach(x=>{x.disabled=true;if(x.dataset.v===t)x.classList.add('ok')});
+  if(ok){Q.ok++;Q.str++;Q.best=Math.max(Q.best,Q.str);const p=10+Math.min(Q.str-1,5)*2;Q.pts+=p;pop('+'+p);$('#q-prompt').classList.add('ok');$('#q-fb').textContent=Q.str>=3?`Richtig! 🔥 ${Q.str} in Serie`:'Richtig!';$('#q-fb').className='fb ok';easy(w)}
+  else{Q.bad++;Q.str=0;b.classList.add('bad');Q.wl.push(w);hard(w);$('#q-prompt').classList.add('bad');$('#q-fb').textContent=`Richtig ist: ${t}`;$('#q-fb').className='fb bad'}
+  if(S.dir!=='ende')say(w.en);Q.i++;qHud();Q.to=setTimeout(()=>{if(!Q.over)qNext()},ok?1000:2000)}
+$('#q-opts').onclick=e=>{const b=e.target.closest('button');if(b)qAns(b)};
+
+/* ----- BUCHSTABIEREN ----- */
+const ABC='abcdefghiklmnoprstuw';
+function wStart(A){CUR={deck:deckOf(A),i:0,pts:0,ok:0,bad:0,wl:[]};show('write');wNext()}
+function wHud(){const W=CUR;$('#w-pts').textContent=W.pts;$('#w-ok').textContent=W.ok;$('#w-left').textContent=W.deck.length-W.i;bar('#w-bar',W.i/W.deck.length)}
+function wNext(){const W=CUR;wHud();
+  if(W.i>=W.deck.length){const r=W.ok/W.deck.length;return endScreen({stars:r>=.9?3:r>=.7?2:r>=.4?1:0,big:`${W.pts} Punkte`,grid:[[W.ok,'richtig'],[W.bad,'nicht geschafft'],[W.deck.length,'Wörter']],wrong:W.wl})}
+  const w=W.deck[W.i],word=w.en,ex=[];while(ex.length<2){const c=pick([...ABC]);if(!ex.includes(c))ex.push(c)}
+  W.w=w;W.word=word;W.tiles=shf([...word,...ex]).map(c=>({c,used:false}));W.box=Array(word.length).fill(null);W.lk=Array(word.length).fill(false);W.tries=0;W.help=false;W.lock=false;
+  $('#w-prompt').className='prompt';$('#w-prompt').innerHTML=w.np?`<div class="wd">${esc(w.de)}</div>`:`${big(w)}<div class="de">${esc(w.de)}</div>`;
+  $('#w-fb').textContent='';$('#w-fb').className='fb';wDraw()}
+function wDraw(wr){const W=CUR;
+  $('#w-boxes').innerHTML=W.box.map((k,i)=>`<button data-b="${i}" class="${W.lk[i]?'lk':wr&&wr[i]?'wr':''}">${k==null?'':esc(W.tiles[k].c)}</button>`).join('');
+  $('#w-tiles').innerHTML=W.tiles.map((t,k)=>`<button data-t="${k}" ${t.used?'disabled':''}>${esc(t.c)}</button>`).join('')}
+function wPut(k){const W=CUR;if(W.lock||W.tiles[k].used)return;const i=W.box.findIndex((b,j)=>b==null&&!W.lk[j]);if(i<0)return;W.box[i]=k;W.tiles[k].used=true;wDraw();if(W.box.every(b=>b!=null))wCheck()}
+function wTake(i){const W=CUR;if(W.lock||W.lk[i]||W.box[i]==null)return;W.tiles[W.box[i]].used=false;W.box[i]=null;wDraw()}
+function wDone(ok){const W=CUR;W.lock=true;W.i++;
+  if(ok){W.ok++;const p=W.tries===0&&!W.help?10:5;W.pts+=p;pop('+'+p);$('#w-prompt').classList.add('ok');$('#w-fb').textContent='Super! 🎉';$('#w-fb').className='fb ok';easy(W.w)}
+  else{W.bad++;W.wl.push(W.w);hard(W.w);$('#w-prompt').classList.add('bad');$('#w-fb').textContent=`So schreibt man es: ${W.word}`;$('#w-fb').className='fb bad'}
+  say(W.word);wHud();W.to=setTimeout(()=>{if(!W.over)wNext()},ok?1300:2400)}
+function wReveal(){const W=CUR;W.tiles.forEach(t=>t.used=false);W.box=W.box.map(()=>null);[...W.word].forEach((c,i)=>{const k=W.tiles.findIndex(t=>!t.used&&t.c===c);W.box[i]=k;W.tiles[k].used=true;W.lk[i]=true});wDraw()}
+function wCheck(){const W=CUR,wr=W.box.map((k,i)=>W.tiles[k].c!==W.word[i]);
+  if(!wr.some(Boolean)){W.lk=W.lk.map(()=>true);wDraw();return wDone(true)}
+  W.tries++;W.box.forEach((k,i)=>{if(!wr[i])W.lk[i]=true});wDraw(wr);$('#w-boxes').classList.add('shake');W.lock=true;
+  setTimeout(()=>{$('#w-boxes').classList.remove('shake');if(W.over)return;
+    if(W.tries>=3){wReveal();wDone(false);return}
+    W.box.forEach((k,i)=>{if(wr[i]){W.tiles[k].used=false;W.box[i]=null}});W.lock=false;wDraw();$('#w-fb').textContent='Fast! Die grünen Buchstaben stimmen schon.';$('#w-fb').className='fb'},800)}
+function wHint(){const W=CUR;if(W.lock)return;const i=W.lk.findIndex(x=>!x);if(i<0)return;W.help=true;
+  W.box.forEach((k,j)=>{if(!W.lk[j]&&k!=null){W.tiles[k].used=false;W.box[j]=null}});
+  const k=W.tiles.findIndex(t=>!t.used&&t.c===W.word[i]);W.box[i]=k;W.tiles[k].used=true;W.lk[i]=true;wDraw();if(W.lk.every(Boolean))wDone(true)}
+$('#w-tiles').onclick=e=>{const b=e.target.closest('[data-t]');if(b)wPut(+b.dataset.t)};
+$('#w-boxes').onclick=e=>{const b=e.target.closest('[data-b]');if(b)wTake(+b.dataset.b)};
+$('#w-hint').onclick=wHint;$('#w-say').onclick=()=>CUR&&CUR.word&&say(CUR.word,1);
+$('#w-skip').onclick=()=>{const W=CUR;if(W.lock)return;wReveal();wDone(false)};
+
+/* ----- MEMORY ----- */
+function mStart(A){const n=Math.min(+S.pairs,A.length),W=shf(A).slice(0,n),tm=+S.teams;
+  const fa=w=>S.dir!=='bild'||w.np?`<div class="wd"${fs(S.dir==='ende'?w.en:w.de)}>${esc(S.dir==='ende'?w.en:w.de)}</div>`:big(w),fs=t=>t.length>11?' style="font-size:clamp(11px,1.9vw,17px)"':t.length>7?' style="font-size:clamp(12px,2.3vw,21px)"':'',fb=w=>{const t=S.dir==='ende'?w.de:w.en;return`<div class="wd"${fs(t)}>${esc(t)}</div>`};
+  const cards=shf(W.flatMap(w=>[{w,h:fa(w)},{w,h:fb(w)}]));
+  CUR={cards,n,tm,sc:[0,0],turn:0,first:null,lock:false,found:0,moves:0};show('memory');
+  const cols=n<=6?4:n<=8?4:n<=10?5:6;$('#m-grid').style.gridTemplateColumns=`repeat(${cols},1fr)`;$('#m-grid').style.maxWidth=cols*150+'px';$('#m-grid').style.margin='0 auto';
+  $('#m-grid').innerHTML=cards.map((c,i)=>`<button class="mc" data-i="${i}"><div class="in"><div class="s s1">?</div><div class="s s2">${c.h}</div></div></button>`).join('');mHud()}
+function mHud(){const M=CUR;$('#m-teams').innerHTML=M.tm===2?[0,1].map(t=>`<div class="team ${M.turn===t?'on':''}"><small>${t?'🔵 Team B':'🔴 Team A'}${M.turn===t?' · ist dran':''}</small><b>${M.sc[t]}</b></div>`).join(''):`<div class="team on"><small>Gefundene Paare</small><b>${M.found} / ${M.n}</b></div><div class="team"><small>Züge</small><b>${M.moves}</b></div>`}
+function mClick(i){const M=CUR;if(M.lock||M.over)return;const el=$(`.mc[data-i="${i}"]`);if(el.classList.contains('open')||el.classList.contains('done'))return;
+  el.classList.add('open');const c=M.cards[i];if(!M.first){M.first={i,c,el};return}
+  const f=M.first;M.first=null;M.moves++;
+  if(f.c.w.en===c.w.en){M.lock=true;setTimeout(()=>{f.el.classList.add('done');el.classList.add('done');f.el.classList.remove('open');el.classList.remove('open');M.found++;M.sc[M.turn]++;say(c.w.en);pop('🎉');mHud();M.lock=false;
+    if(M.found===M.n)M.to=setTimeout(mEnd,900)},350)}
+  else{M.lock=true;mHud();M.to=setTimeout(()=>{f.el.classList.remove('open');el.classList.remove('open');if(M.tm===2)M.turn=1-M.turn;M.lock=false;mHud()},1300)}}
+function mEnd(){const M=CUR;
+  if(M.tm===2){const [a,b]=M.sc;endScreen({title:a===b?'Unentschieden! 🤝':`${a>b?'🔴 Team A':'🔵 Team B'} gewinnt! 🏆`,big:`${a} : ${b}`,grid:[[a,'Team A'],[b,'Team B'],[M.moves,'Züge']]})}
+  else{const r=M.moves/M.n;endScreen({stars:r<=1.6?3:r<=2.3?2:1,big:`${M.n} Paare in ${M.moves} Zügen`,grid:[[M.n,'Paare'],[M.moves,'Züge'],[Math.max(0,M.moves-M.n),'Fehlversuche']]})}}
+$('#m-grid').onclick=e=>{const b=e.target.closest('.mc');if(b)mClick(+b.dataset.i)};
+
+/* ----- DRUCKEN ----- */
+function pStart(A){CUR={deck:deckOf(A)};show('print');pDraw()}
+function pDraw(){const D=CUR.deck,lay=val('lay');S.lay=lay;saveS();
+  const fr=w=>frontH(w).replace(/<span class="tag">.*?<\/span>/,''),bk=w=>backH(w).replace(/<span class="tag">.*?<\/span>/,'');
+  let h='';
+  if(lay==='fo'){for(let p=0;p<D.length;p+=8){const sl=D.slice(p,p+8);h+=`<div class="sheet fo">${sl.map(w=>`<div class="pc fd"><div>${fr(w)}</div><div>${bk(w)}</div></div>`).join('')}<div class="sf">Englisch-Karteikarten · ausschneiden und an der roten Linie falten · Blatt ${p/8+1}</div></div>`}
+    $('#p-note').textContent=`${D.length} Karten auf ${Math.ceil(D.length/8)} Blatt. Außen ausschneiden, an der roten Linie falten und zusammenkleben.`}
+  else{for(let p=0;p<D.length;p+=12){const sl=D.slice(p,p+12);while(sl.length<12)sl.push(null);const back=[];for(let r=0;r<4;r++)back.push(...sl.slice(r*3,r*3+3).reverse());
+      h+=`<div class="sheet dx">${sl.map(w=>`<div class="pc">${w?fr(w):''}</div>`).join('')}<div class="sf">Vorderseite · Blatt ${p/12+1}</div></div>`;
+      h+=`<div class="sheet dx">${back.map(w=>`<div class="pc">${w?bk(w):''}</div>`).join('')}<div class="sf">Rückseite · Blatt ${p/12+1}</div></div>`}
+    $('#p-note').textContent=`${D.length} Karten auf ${Math.ceil(D.length/12)} Blatt (${2*Math.ceil(D.length/12)} Seiten). Beidseitig drucken, „an der langen Kante wenden“, dann entlang der Linien schneiden.`}
+  $('#sheets').innerHTML=h}
+$('#p-lay').onchange=pDraw;
+$('#p-go').onclick=()=>{try{window.print()}catch(e){alert('Bitte Strg+P (oder Cmd+P) verwenden.')}};
+
+/* ----- TASTATUR ----- */
+document.addEventListener('keydown',e=>{
+  if(!$('#learn').hidden){if(e.key===' '||e.key==='Enter'){e.preventDefault();lFlip()}else if(e.key==='ArrowRight')lYes();else if(e.key==='ArrowLeft')lNo()}
+  else if(!$('#quiz').hidden&&/^[1-4]$/.test(e.key)){const b=$$('#q-opts button')[+e.key-1];if(b)qAns(b)}
+  else if(!$('#write').hidden&&CUR&&CUR.tiles){if(e.key==='Backspace'){const W=CUR;for(let i=W.box.length-1;i>=0;i--)if(W.box[i]!=null&&!W.lk[i]){wTake(i);break}}
+    else if(e.key.length===1){const k=CUR.tiles.findIndex(t=>!t.used&&t.c.toLowerCase()===e.key.toLowerCase());if(k>=0)wPut(k)}}
+});
+</script>
+</body>
+</html>

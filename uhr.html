@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uhrzeit lernen</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#dde1ea;--accent:#2f6fde;--soft:#e8f0ff;--ok:#2e9e5b;--okbg:#e4f6ea;--bad:#d9433a;--badbg:#fde8e6;--hr:#e5484d;--mn:#2f6fde}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--accent:#6c9bff;--soft:#222c44;--okbg:#17301f;--badbg:#3a1c1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:1150px;margin:0 auto;padding:16px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.head h1{font-size:24px;margin:0;flex:1;min-width:200px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 13px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.tabs{margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.free{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media(max-width:860px){.free{grid-template-columns:1fr}}
+.cbox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.clock{width:min(100%,56vh,540px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.clock .hand{cursor:grab}
+.clock.drag .hand{cursor:grabbing}
+.say{text-align:center;min-height:1.3em}
+.say .de,.say .en{font-size:clamp(26px,4.2vw,44px);font-weight:800;line-height:1.15}
+.say .en{color:#7b57d1}
+.say .dg{font-size:clamp(20px,3vw,28px);font-weight:700;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.say small{display:block;font-size:16px;color:var(--mute);margin-top:2px}
+.flag{font-size:.6em;vertical-align:middle;margin-right:6px}
+.side h3{margin:0 0 8px;font-size:15px}
+.side .grp{margin-bottom:14px}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.btns button,.mini{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 6px;font-size:15px;font-weight:600;cursor:pointer}
+.btns button:active,.mini:active{transform:scale(.97)}
+.tg{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:15px;cursor:pointer}
+.tg input{width:18px;height:18px;accent-color:var(--accent)}
+select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;margin:8px 0 4px;display:block}
+.btn{border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:19px;font-weight:700;padding:13px 22px;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+/* Quiz */
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:860px){.qwrap{grid-template-columns:1fr}}
+.stats{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;text-align:center;min-width:90px}
+.stat b{display:block;font-size:24px;line-height:1.1}.stat small{color:var(--mute);font-size:12px}
+.stats .sp{flex:1}
+.prompt{font-size:clamp(24px,3.6vw,38px);font-weight:800;text-align:center;margin:0 0 14px;line-height:1.2}
+.prompt small{display:block;font-size:16px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:16px 10px;font-size:clamp(17px,2.2vw,23px);font-weight:700;cursor:pointer;min-height:84px;line-height:1.2}
+.opts button:hover{border-color:var(--accent)}
+.opts button.ok{background:var(--okbg);border-color:var(--ok)}
+.opts button.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{min-height:34px;text-align:center;font-size:21px;font-weight:700;margin-top:12px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.center{text-align:center}
+.qcard{transition:background .15s,border-color .15s;border-width:3px}
+.qcard.ok{background:var(--okbg);border-color:var(--ok)}.qcard.bad{background:var(--badbg);border-color:var(--bad)}
+.dset{font-size:clamp(28px,4vw,40px);font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
+.inl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+/* Arbeitsblatt */
+.ws{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.ws{grid-template-columns:1fr}}
+#out{overflow-x:auto}
+.pg{background:#fff;color:#111;width:210mm;height:297mm;margin:0 auto 18px;padding:11mm 12mm;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-family:Helvetica,Arial,sans-serif}
+.pbar{background:linear-gradient(90deg,#2f6fde,#7b57d1);color:#fff;border-radius:10px;padding:12px 18px;font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px}
+.pbar.gr{background:#555}
+.nf{display:flex;gap:24px;margin:10px 0 4px;font-size:14px}
+.nf span{display:flex;flex:1;gap:6px;align-items:flex-end}.nf span:last-child{flex:.7}
+i.ln{flex:1;border-bottom:1px solid #111;min-width:40px;height:1em;display:block}
+.sc{background:var(--t);border:1.5px solid var(--c);border-radius:12px;padding:8px 10px 10px;margin:8px 0}
+.sc h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:14px;color:#1d2433}
+.sc h3 b{background:var(--c);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.sc h3 .ic{margin-left:auto;font-size:17px}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cg.c3{grid-template-columns:repeat(3,1fr)}
+.ci{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:9px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.ci svg{width:100%;max-width:118px;height:auto}
+.ci .tx{font-size:13.5px;font-weight:700;line-height:1.2;min-height:2.4em;display:flex;align-items:center}
+.ci .wl{width:100%;height:1.5em;border:1.5px dashed var(--c);border-radius:6px}
+.ci .dl{display:flex;gap:4px;align-items:center;font-size:15px;font-weight:700}
+.ci .dl i{display:inline-block;width:26px;height:24px;border:1.5px dashed var(--c);border-radius:5px}
+.ci .tod{font-size:12px;color:#555;font-weight:600}
+.sol{column-count:2;column-gap:22px;margin-top:12px}.sol p{margin:5px 0;font-size:13.5px;break-inside:avoid}.sol h4{margin:8px 0 3px;font-size:14px;break-after:avoid}
+.ft{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:10px;color:#777}
+.chk label{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:15px;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--accent)}
+.row2{display:flex;gap:8px;margin-top:10px}.row2 .btn{flex:1;font-size:16px;padding:11px 8px}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.head,.tabs,#free,#read,#set,#wsctl{display:none!important}.wrap{padding:0;max-width:none}.ws{display:block}#out{overflow:visible}
+.pg{margin:0;box-shadow:none;border:0;border-radius:0;height:296.5mm;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg:last-child{break-after:auto;page-break-after:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head">
+  <h1>🕒 Uhrzeit lernen</h1>
+  <div class="seg" id="lang"><button data-l="de" class="on">🇦🇹 Deutsch</button><button data-l="en">🇬🇧 English</button><button data-l="both">Beide</button></div>
+ </div>
+ <div class="seg tabs" id="modes"><button data-m="free" class="on">🕰️ Freie Uhr</button><button data-m="read">👀 Wie spät ist es?</button><button data-m="set">✋ Stell die Uhr!</button><button data-m="ws">🖨️ Arbeitsblatt</button></div>
+
+ <!-- Freie Uhr -->
+ <section id="free" class="free">
+  <div class="card cbox">
+   <div id="fclock" class="clock"></div>
+   <div class="say" id="fsay"></div>
+  </div>
+  <div class="card side">
+   <div class="grp"><h3>Zeit verstellen</h3>
+    <div class="btns">
+     <button data-d="-60">− 1 Std.</button><button data-d="-5">− 5 Min.</button><button data-d="-1">− 1 Min.</button>
+     <button data-d="60">+ 1 Std.</button><button data-d="5">+ 5 Min.</button><button data-d="1">+ 1 Min.</button>
+     <button id="frnd">🎲 Zufall</button><button id="fnow">⌚ Jetzt</button><button id="fhide">🙈 Text</button>
+    </div>
+    <p class="note">Die Zeiger kann man auch mit der Maus oder dem Finger ziehen.</p>
+   </div>
+   <div class="grp"><h3>Anzeige</h3>
+    <label class="tg"><input type="checkbox" id="oDig" checked> Digitale Uhrzeit</label>
+    <label class="tg"><input type="checkbox" id="oMin"> Minuten-Ring (5, 10, 15 …)</label>
+    <label class="tg"><input type="checkbox" id="o24"> 24-Stunden-Ring (13–24)</label>
+    <label class="tg"><input type="checkbox" id="oSec"> „nach“ und „vor“ färben</label>
+    <label class="tg"><input type="checkbox" id="oQ"> Viertel einzeichnen</label>
+    <label class="tg"><input type="checkbox" id="oTod" checked> Tageszeit (vormittags, nachmittags …)</label>
+    <span class="lbl">Ziehen in Schritten von</span>
+    <select id="oStep"><option value="1">1 Minute</option><option value="5" selected>5 Minuten</option><option value="15">Viertelstunde</option><option value="30">halber Stunde</option></select>
+   </div>
+   <div class="grp"><h3>Sprechweise (Deutsch)</h3>
+    <select id="oVar"><option value="nach">Viertel nach drei · Viertel vor vier</option><option value="at">viertel vier · dreiviertel vier</option></select>
+    <label class="tg"><input type="checkbox" id="o20"> 20 nach als „zehn vor halb“</label>
+   </div>
+  </div>
+ </section>
+
+ <!-- Wie spät ist es? -->
+ <section id="read" hidden>
+  <div class="stats"><div class="stat"><b id="rOk">0</b><small>richtig</small></div><div class="stat"><b id="rSer">0</b><small>Serie</small></div><div class="stat"><b id="rTot">0</b><small>Aufgaben</small></div><span class="sp"></span>
+   <div style="min-width:220px"><select class="lvl" id="rLvl"></select></div>
+   <div style="min-width:170px"><select id="rFmt"><option value="txt">Antwort in Worten</option><option value="dig">Antwort digital (12 h)</option><option value="d24">Digital mit Tageszeit (24 h)</option></select></div></div>
+  <div class="qwrap">
+   <div class="card cbox qcard" id="rCard"><div id="rclock" class="clock"></div><div class="say" id="rTod"></div></div>
+   <div><p class="prompt" id="rPrompt"></p><div class="opts" id="rOpts"></div><div class="fb" id="rFb"></div>
+    <div class="center"><button class="btn" id="rNext" style="margin-top:8px">Weiter ➜</button></div></div>
+  </div>
+ </section>
+
+ <!-- Stell die Uhr -->
+ <section id="set" hidden>
+  <div class="stats"><div class="stat"><b id="sOk">0</b><small>richtig</small></div><div class="stat"><b id="sSer">0</b><small>Serie</small></div><div class="stat"><b id="sTot">0</b><small>Aufgaben</small></div><span class="sp"></span>
+   <div style="min-width:220px"><select class="lvl" id="sLvl"></select></div>
+   <div style="min-width:170px"><select id="sFmt"><option value="txt">Aufgabe in Worten</option><option value="dig">Aufgabe digital</option><option value="mix">Gemischt</option></select></div></div>
+  <div class="qwrap">
+   <div><p class="prompt" id="sPrompt"></p>
+    <p class="center note" style="font-size:15px">Ziehe die Zeiger. Der kleine Zeiger läuft von selbst mit.</p>
+    <div class="dset" id="sNow" hidden></div>
+    <div class="inl"><button class="mini" data-s="-5">− 5 Min.</button><button class="mini" data-s="5">+ 5 Min.</button><button class="mini" data-s="-60">− 1 Std.</button><button class="mini" data-s="60">+ 1 Std.</button></div>
+    <div class="fb" id="sFb"></div>
+    <div class="inl"><button class="btn" id="sChk">Prüfen ✓</button><button class="btn sec" id="sNext">Neue Aufgabe ➜</button></div>
+    <label class="tg" style="justify-content:center;margin-top:10px"><input type="checkbox" id="sShow"> Digitale Uhrzeit beim Einstellen zeigen</label>
+   </div>
+   <div class="card cbox qcard" id="sCard"><div id="sclock" class="clock"></div></div>
+  </div>
+ </section>
+
+ <!-- Arbeitsblatt -->
+ <section id="ws" class="ws" hidden>
+  <div class="card" id="wsctl">
+   <h3 style="margin:0 0 6px;font-size:15px">Arbeitsblatt (A4)</h3>
+   <span class="lbl">Sprache</span>
+   <select id="wLang"><option value="de">Deutsch</option><option value="en">Englisch</option><option value="both">Deutsch und Englisch</option></select>
+   <span class="lbl">Schwierigkeit</span><select class="lvl" id="wLvl"></select>
+   <span class="lbl">Aufgaben</span>
+   <div class="chk" id="wTypes">
+    <label><input type="checkbox" value="lesen" checked> Uhrzeit lesen und schreiben</label>
+    <label><input type="checkbox" value="zeichnen" checked> Zeiger einzeichnen</label>
+    <label><input type="checkbox" value="digital" checked> Uhr → digital (zwei Uhrzeiten)</label>
+    <label><input type="checkbox" value="tageszeit"> Digital mit Tageszeit (24 h)</label>
+    <label><input type="checkbox" value="verbinden"> Uhr und Uhrzeit verbinden</label>
+    <label><input type="checkbox" value="spaeter"> Wie spät ist es später?</label>
+   </div>
+   <span class="lbl">Hilfen auf der Uhr</span>
+   <div class="chk"><label><input type="checkbox" id="wMin"> Minuten-Ring</label></div>
+   <span class="lbl">Seiten</span>
+   <select id="wPages"><option>1</option><option>2</option><option>3</option></select>
+   <div class="chk" style="margin-top:8px"><label><input type="checkbox" id="wSol" checked> Lösungsseite anhängen</label></div>
+   <div class="row2"><button class="btn sec" id="wGen">🎲 Neu</button><button class="btn" id="wPrint">🖨️ Drucken</button></div>
+   <p class="note">Tipp: Beim Drucken „Ränder: Keine“ wählen und Hintergrundgrafiken einschalten.</p>
+  </div>
+  <div id="out"></div>
+ </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('uhr.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('uhr.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Sprache: Deutsch ---------- */
+const DE1=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
+const DE10=['','','zwanzig','dreißig','vierzig','fünfzig'];
+const deNum=n=>{if(n<20)return DE1[n];const e=n%10,z=Math.floor(n/10);return e?(e===1?'ein':DE1[e])+'und'+DE10[z]:DE10[z]};
+const deH=h=>{h=((h%12)+12)%12;return deNum(h===0?12:h)};
+const deMin=m=>m%5===0?deNum(m):(m===1?'eine Minute':deNum(m)+' Minuten');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function deTime(t,o){o=o||OPT;const h=Math.floor(t/60)%24,m=t%60;
+ if(m===0){const x=h%12===1?'ein':deH(h);return x+' Uhr'}
+ if(m===15)return o.var==='at'?'viertel '+deH(h+1):'Viertel nach '+deH(h);
+ if(m===45)return o.var==='at'?'dreiviertel '+deH(h+1):'Viertel vor '+deH(h+1);
+ if(m===30)return 'halb '+deH(h+1);
+ if(m<15)return deMin(m)+' nach '+deH(h);
+ if(m<20)return deMin(m)+' nach '+deH(h);
+ if(m===20&&!o.zvh)return 'zwanzig nach '+deH(h);
+ if(m<30)return deMin(30-m)+' vor halb '+deH(h+1);
+ if(m<=40&&!(m===40&&!o.zvh))return deMin(m-30)+' nach halb '+deH(h+1);
+ return deMin(60-m)+' vor '+deH(h+1)}
+const deFormal=t=>{const h=Math.floor(t/60)%24,m=t%60;return (h===1?'ein':deNum(h))+' Uhr'+(m?' '+deNum(m):'')};
+/* ---------- Sprache: Englisch ---------- */
+const EN1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const EN10=['','','twenty','thirty','forty','fifty'];
+const enNum=n=>n<20?EN1[n]:EN10[Math.floor(n/10)]+(n%10?'-'+EN1[n%10]:'');
+const enH=h=>{h=((h%12)+12)%12;return enNum(h===0?12:h)};
+const enMin=m=>m%5===0?enNum(m):(m===1?'one minute':enNum(m)+' minutes');
+function enTime(t){const h=Math.floor(t/60)%24,m=t%60;
+ if(m===0)return enH(h)+" o'clock";if(m===15)return 'quarter past '+enH(h);if(m===30)return 'half past '+enH(h);if(m===45)return 'quarter to '+enH(h+1);
+ return m<30?enMin(m)+' past '+enH(h):enMin(60-m)+' to '+enH(h+1)}
+const enDigital=t=>{const h=Math.floor(t/60)%24,m=t%60;return m===0?enH(h)+" o'clock":enH(h)+' '+(m<10?'oh '+enNum(m):enNum(m))};
+/* ---------- Digital & Tageszeit ---------- */
+const p2=n=>String(n).padStart(2,'0');
+const dig12=t=>{let h=Math.floor(t/60)%12;if(h===0)h=12;return h+':'+p2(t%60)};
+const dig24=t=>p2(Math.floor(t/60)%24)+':'+p2(t%60);
+const TOD=t=>{const h=Math.floor(t/60)%24;
+ if(h<5)return['🌙','in der Nacht','at night'];if(h<9)return['🌅','in der Früh','in the morning'];if(h<12)return['☀️','am Vormittag','in the morning'];
+ if(h<14)return['🍽️','zu Mittag','in the afternoon'];if(h<18)return['🌤️','am Nachmittag','in the afternoon'];if(h<22)return['🌆','am Abend','in the evening'];return['🌙','in der Nacht','at night']};
+const ampm=t=>Math.floor(t/60)%24<12?'a.m.':'p.m.';
+
+/* ---------- Optionen ---------- */
+let LANG=store.get('lang','de');
+const OPT=Object.assign({dig:true,min:false,h24:false,sec:false,q:false,tod:true,step:5,var:'nach',zvh:false},store.get('opt',{}));
+const txt=(t,l)=>l==='en'?enTime(t):cap(deTime(t));
+const curL=()=>LANG==='both'?pick(['de','en']):LANG;
+
+/* ---------- Uhr zeichnen ---------- */
+function clockSVG(t,o){o=o||{};const P=(r,a)=>[(200+r*Math.sin(a*Math.PI/180)).toFixed(2),(200-r*Math.cos(a*Math.PI/180)).toFixed(2)];
+ const m=t%60,h=(t/60)%12,ma=m*6,ha=h*30,pr=o.print;let s=`<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" ${o.id?`id="${o.id}"`:''}>`;
+ if(!pr)s+=`<defs><radialGradient id="fg${o.id||''}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3ff"/></radialGradient><linearGradient id="rg${o.id||''}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient><filter id="sh${o.id||''}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".25"/></filter></defs>`;
+ s+=`<circle cx="200" cy="200" r="190" fill="${pr?'#fff':`url(#rg${o.id||''})`}" ${pr?'stroke="#222" stroke-width="5"':''}/><circle cx="200" cy="200" r="${pr?186:176}" fill="${pr?'#fff':`url(#fg${o.id||''})`}"/>`;
+ if(o.q){[[0,'#ffd8d8'],[90,'#d8f0ff'],[180,'#fff1c2'],[270,'#dcf5df']].forEach(([a,c])=>{const[x1,y1]=P(150,a),[x2,y2]=P(150,a+90);s+=`<path d="M200 200L${x1} ${y1}A150 150 0 0 1 ${x2} ${y2}Z" fill="${c}" opacity=".75"/>`})}
+ if(o.sec&&m>0){const after=m<=30,a1=after?0:ma,a2=after?ma:360,large=(a2-a1)>180?1:0,[x1,y1]=P(150,a1),[x2,y2]=P(150,a2);
+  s+=`<path d="M200 200L${x1} ${y1}A150 150 0 ${large} 1 ${x2} ${y2}Z" fill="${after?'#2e9e5b':'#f08c2e'}" opacity=".22"/>`;
+  const la=after?ma/2:(ma+360)/2,[lx,ly]=P(100,la);s+=`<text x="${lx}" y="${ly}" font-size="22" font-weight="800" fill="${after?'#1f7a43':'#b85f0e'}" text-anchor="middle" dominant-baseline="central">${LANG==='en'?(after?'past':'to'):(after?'nach':'vor')}</text>`}
+ for(let i=0;i<60;i++){const big=i%5===0,[x1,y1]=P(pr?182:172,i*6),[x2,y2]=P((pr?182:172)-(big?16:8),i*6);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${big?'#1d2433':'#8a93a6'}" stroke-width="${big?4:2}" stroke-linecap="round"/>`}
+ if(o.min){for(let i=1;i<=12;i++){const[x,y]=P(pr?153:143,i*30);s+=`<text x="${x}" y="${y}" font-size="${pr?15:17}" font-weight="700" fill="#2f6fde" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif">${i*5===60?'60':i*5}</text>`}}
+ const nr=o.min?(pr?116:108):(pr?146:136);
+ if(o.nums!==false)for(let i=1;i<=12;i++){const[x,y]=P(nr,i*30);s+=`<text x="${x}" y="${y}" font-size="${o.min?(pr?30:33):(pr?36:38)}" font-weight="800" fill="#1d2433" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif">${i}</text>`}
+ if(o.h24){for(let i=1;i<=12;i++){const[x,y]=P(nr-36,i*30);s+=`<text x="${x}" y="${y}" font-size="17" font-weight="700" fill="#e5484d" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif">${i+12===24?'24':i+12}</text>`}}
+ if(o.hands!==false){const sh=pr?'':`filter="url(#sh${o.id||''})"`;
+  s+=`<g class="hand" data-h="h" ${sh} transform="rotate(${ha.toFixed(2)} 200 200)"><path d="M200 214 L191 200 L196 98 Q200 84 204 98 L209 200Z" fill="#e5484d"/><circle cx="200" cy="200" r="42" fill="transparent" transform="translate(0 -60)"/></g>`;
+  s+=`<g class="hand" data-h="m" ${sh} transform="rotate(${ma} 200 200)"><path d="M200 222 L193 200 L197 52 Q200 40 203 52 L207 200Z" fill="#2f6fde"/><rect x="184" y="40" width="32" height="130" fill="transparent"/></g>`}
+ s+=`<circle cx="200" cy="200" r="11" fill="#1d2433"/><circle cx="200" cy="200" r="4" fill="#fff"/></svg>`;return s}
+
+/* ---------- Ziehbare Uhr ---------- */
+function makeClock(el,id,get,set,opts){
+ const draw=()=>{el.innerHTML=clockSVG(get(),Object.assign({id},opts()))};
+ let drag=null;
+ const ang=e=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;let a=Math.atan2(x,-y)*180/Math.PI;return(a+360)%360};
+ el.addEventListener('pointerdown',e=>{const g=e.target.closest('.hand');let which=g?g.dataset.h:null;
+  if(!which){const r=el.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.hypot(dx,dy)/(r.width/2);if(d>1)return;which=d<.55?'h':'m'}
+  drag=which;el.classList.add('drag');el.setPointerCapture(e.pointerId);move(e);e.preventDefault()});
+ const move=e=>{if(!drag)return;const a=ang(e),st=opts().step||1,t=get();
+  if(drag==='m'){let nm=Math.round(a/6/st)*st%60,d=nm-t%60;if(d>30)d-=60;if(d<-30)d+=60;set((t+d+1440)%1440)}
+  else{let n=Math.round(a*2/st)*st%720,cur=t%720,d=n-cur;if(d>360)d-=720;if(d<-360)d+=720;set((t+d+1440)%1440)}
+  draw()};
+ el.addEventListener('pointermove',move);
+ const end=()=>{drag=null;el.classList.remove('drag')};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ return draw}
+
+/* ---------- Freie Uhr ---------- */
+let FT=store.get('ft',8*60+15),hideTxt=false;
+const sayHTML=(t,show)=>{if(!show)return'<div class="dg">?</div>';const tod=TOD(t);let s='';
+ if(LANG!=='en')s+=`<div class="de"><span class="flag">🇦🇹</span>${cap(deTime(t))}</div>`;
+ if(LANG!=='de')s+=`<div class="en"><span class="flag">🇬🇧</span>${cap(enTime(t))}</div>`;
+ if(OPT.dig){const bits=[];if(LANG!=='en')bits.push(OPT.h24?dig24(t)+' Uhr':dig12(t)+' Uhr');if(LANG!=='de')bits.push(dig12(t)+' '+ampm(t));s+=`<div class="dg">${[...new Set(bits)].join(' · ')}</div>`;
+  if(OPT.h24&&LANG!=='en')s+=`<small>${cap(deFormal(t))}</small>`;if(LANG!=='de')s+=`<small>“${cap(enDigital(t))}”</small>`}
+ if(OPT.tod)s+=`<small>${tod[0]} ${LANG==='en'?tod[2]:LANG==='both'?tod[1]+' · '+tod[2]:tod[1]}</small>`;return s};
+const fOpts=()=>({min:OPT.min,h24:OPT.h24,sec:OPT.sec,q:OPT.q,step:OPT.step});
+const fDraw=makeClock($('#fclock'),'f',()=>FT,v=>{FT=v;fSay()},fOpts);
+function fSay(){$('#fsay').innerHTML=sayHTML(FT,!hideTxt);store.set('ft',FT)}
+function fAll(){fDraw();fSay()}
+$$('#free [data-d]').forEach(b=>b.onclick=()=>{FT=(FT+ +b.dataset.d+1440)%1440;fAll()});
+$('#frnd').onclick=()=>{FT=rnd(0,287)*5;fAll()};
+$('#fnow').onclick=()=>{const d=new Date();FT=d.getHours()*60+d.getMinutes();fAll()};
+$('#fhide').onclick=()=>{hideTxt=!hideTxt;$('#fhide').textContent=hideTxt?'👀 Text':'🙈 Text';fSay()};
+const bindOpt=(id,k,num)=>{const e=$(id);if(e.type==='checkbox')e.checked=OPT[k];else e.value=OPT[k];e.onchange=()=>{OPT[k]=e.type==='checkbox'?e.checked:(num?+e.value:e.value);store.set('opt',OPT);fAll();if(MODE==='read')rShow();if(MODE==='set')sDraw()}};
+bindOpt('#oDig','dig');bindOpt('#oMin','min');bindOpt('#o24','h24');bindOpt('#oSec','sec');bindOpt('#oQ','q');bindOpt('#oTod','tod');bindOpt('#oStep','step',1);bindOpt('#oVar','var');bindOpt('#o20','zvh');
+
+/* ---------- Schwierigkeit ---------- */
+const LV=[['1','⭐ Volle und halbe Stunden',[0,30]],['2','⭐⭐ Viertelstunden',[0,15,30,45]],['3','⭐⭐⭐ 5-Minuten-Schritte',[0,5,10,15,20,25,30,35,40,45,50,55]],['4','⭐⭐⭐⭐ Minutengenau',null]];
+$$('.lvl').forEach(s=>{s.innerHTML=LV.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');s.value=store.get('lvl'+s.id,'2');s.addEventListener('change',()=>store.set('lvl'+s.id,s.value))});
+const randT=(lv,day)=>{const L=LV.find(l=>l[0]===lv)[2],h=day?rnd(0,23):rnd(1,12);let m=L?pick(L):rnd(0,59);return (h*60+m)%1440};
+const stepOf=lv=>({1:30,2:15,3:5,4:1})[lv];
+
+/* ---------- Quiz: Wie spät ist es? ---------- */
+const R={ok:0,ser:0,tot:0,t:0,l:'de',done:false};
+function distract(t,lv){const m=t%60,h=Math.floor(t/60),st=stepOf(lv),c=new Set();
+ const add=x=>{x=((x%720)+720)%720;if(x!==t%720)c.add(x)};
+ add(t+60);add(t-60);                               // Stunde verwechselt (z. B. halb drei / halb vier)
+ add(h*60+(60-m)%60);                               // Minuten gespiegelt (nach ↔ vor)
+ add(((Math.round(m/5)%12)||12)*60+(h%12)*5);         // Zeiger vertauscht
+ add(t+st);add(t-st);add(t+30);add(t-15);add(t+15);
+ return shuffle([...c].filter(x=>st>=15?x%st===0||x%15===0:true)).slice(0,3)}
+function rNew(){const lv=$('#rLvl').value,f=$('#rFmt').value;R.t=randT(lv,f==='d24');R.l=curL();R.done=false;
+ const ds=distract(R.t,lv).map(x=>f==='d24'?(Math.floor(R.t/60)>=12?x+720:x)%1440:x);if(f==='d24')ds[0]=(R.t+720)%1440;R.opts=shuffle([R.t,...ds]);rShow()}
+const rLabel=t=>{const f=$('#rFmt').value;return f==='txt'?txt(t,R.l):f==='dig'?dig12(t)+(R.l==='en'?'':' Uhr'):dig24(t)+(R.l==='en'?'':' Uhr')};
+function rShow(){if(!R.opts)return;$('#rclock').innerHTML=clockSVG(R.t,{id:'r',min:OPT.min&&$('#rLvl').value!=='1'});
+ const tod=TOD(R.t);$('#rTod').innerHTML=$('#rFmt').value==='d24'?`<small style="font-size:22px">${tod[0]} ${R.l==='en'?tod[2]:tod[1]}</small>`:'';
+ $('#rPrompt').innerHTML=R.l==='en'?`<small>🇬🇧 English</small>What time is it?`:`<small>🇦🇹 Deutsch</small>Wie spät ist es?`;
+ $('#rOpts').innerHTML=R.opts.map((o,i)=>`<button data-i="${i}">${rLabel(o)}</button>`).join('');
+ $('#rFb').textContent='';$('#rFb').className='fb';$('#rCard').className='card cbox qcard';
+ $$('#rOpts button').forEach(b=>b.onclick=()=>rAns(+b.dataset.i,b))}
+function rAns(i,b){if(R.done)return;const ok=R.opts[i]%1440===R.t%1440;R.tot++;
+ if(ok){R.ok++;R.ser++;R.done=true;b.classList.add('ok');$('#rFb').textContent=pick(R.l==='en'?['Great! 🎉','Well done! ⭐','Super! 👏']:['Super! 🎉','Richtig! ⭐','Toll gemacht! 👏']);$('#rFb').className='fb ok';$('#rCard').classList.add('ok');setTimeout(()=>{if(R.done&&MODE==='read')rNew()},1600)}
+ else{R.ser=0;b.classList.add('bad');b.disabled=true;$('#rFb').textContent=R.l==='en'?'Not quite – try again!':'Noch nicht – probier nochmal!';$('#rFb').className='fb bad'}
+ $('#rOk').textContent=R.ok;$('#rSer').textContent=R.ser;$('#rTot').textContent=R.tot}
+$('#rNext').onclick=rNew;$('#rLvl').addEventListener('change',rNew);$('#rFmt').addEventListener('change',rNew);
+
+/* ---------- Quiz: Stell die Uhr ---------- */
+const S={ok:0,ser:0,tot:0,t:0,cur:12*60,l:'de',f:'txt',done:false};
+const sOpts=()=>({min:OPT.min,step:stepOf($('#sLvl').value)});
+const sDraw=makeClock($('#sclock'),'s',()=>S.cur,v=>{S.cur=v;sNowTxt();if(!S.done){$('#sFb').textContent='';$('#sCard').className='card cbox qcard'}},sOpts);
+function sNowTxt(){$('#sNow').hidden=!$('#sShow').checked;$('#sNow').textContent=dig12(S.cur)}
+function sNew(){const lv=$('#sLvl').value;S.t=randT(lv)%720;S.l=curL();const f=$('#sFmt').value;S.f=f==='mix'?pick(['txt','dig']):f;S.done=false;S.cur=S.t%720===0?6*60:12*60;
+ const task=S.f==='txt'?txt(S.t,S.l):dig12(S.t)+(S.l==='en'?'':' Uhr');
+ $('#sPrompt').innerHTML=S.l==='en'?`<small>🇬🇧 Set the clock to</small>${task}`:`<small>🇦🇹 Stell die Uhr auf</small>${task}`;
+ $('#sFb').textContent='';$('#sFb').className='fb';$('#sCard').className='card cbox qcard';sDraw();sNowTxt()}
+$('#sChk').onclick=()=>{if(S.done)return sNew();S.tot++;const ok=S.cur%720===S.t%720;
+ if(ok){S.ok++;S.ser++;S.done=true;$('#sFb').textContent=S.l==='en'?'Perfect! 🎉':'Genau richtig! 🎉';$('#sFb').className='fb ok';$('#sCard').classList.add('ok');setTimeout(()=>{if(S.done&&MODE==='set')sNew()},1700)}
+ else{S.ser=0;const dm=S.cur%60===S.t%60;$('#sFb').textContent=S.l==='en'?(dm?'The long hand is right – check the short hand!':'Look at the long minute hand again!'):(dm?'Der große Zeiger stimmt – schau auf den kleinen!':'Schau nochmal auf den großen Minutenzeiger!');$('#sFb').className='fb bad';$('#sCard').classList.add('bad')}
+ $('#sOk').textContent=S.ok;$('#sSer').textContent=S.ser;$('#sTot').textContent=S.tot};
+$('#sNext').onclick=sNew;$('#sLvl').addEventListener('change',sNew);$('#sFmt').addEventListener('change',sNew);$('#sShow').onchange=sNowTxt;
+$$('#set [data-s]').forEach(b=>b.onclick=()=>{S.cur=(S.cur+ +b.dataset.s+1440)%1440;sDraw();sNowTxt();if(!S.done){$('#sFb').textContent='';$('#sCard').className='card cbox qcard'}});
+
+/* ---------- Arbeitsblatt ---------- */
+const COL={lesen:['#2f6fde','#eef4ff','🕒'],zeichnen:['#e5484d','#fff0f0','✏️'],digital:['#2e9e5b','#ebf8ef','🔢'],tageszeit:['#f08c2e','#fff5e8','🌤️'],verbinden:['#7b57d1','#f3efff','🔗'],spaeter:['#0e9aa7','#e7f8f9','⏩']};
+function wsTitle(k,l){const T={
+ lesen:{de:['Wie spät ist es?','Schreibe die Uhrzeit in Worten auf.'],en:['What time is it?','Schreibe die Uhrzeit auf Englisch (z. B. half past three).']},
+ zeichnen:{de:['Zeichne die Zeiger ein','Der kleine Zeiger zeigt die Stunden, der große die Minuten.'],en:['Draw the hands','Lies die englische Uhrzeit und zeichne beide Zeiger ein.']},
+ digital:{de:['Uhr und Digitaluhr','Schreibe beide Uhrzeiten: ☀️ am Vormittag und 🌙 am Nachmittag/Abend.'],en:['Digital time','Schreibe die Uhrzeit digital: ☀️ a.m. und 🌙 p.m.']},
+ tageszeit:{de:['Welche Uhrzeit ist gemeint?','Schau auf die Tageszeit und schreibe die 24-Stunden-Zeit.'],en:['Morning, afternoon or evening?','Schreibe die Uhrzeit digital mit a.m. oder p.m.']},
+ verbinden:{de:['Verbinde','Verbinde jede Uhr mit der passenden Uhrzeit.'],en:['Match','Verbinde jede Uhr mit der passenden englischen Uhrzeit.']},
+ spaeter:{de:['Wie spät ist es später?','Rechne weiter und zeichne die neue Uhrzeit ein.'],en:['What time will it be?','Rechne weiter und schreibe die neue Uhrzeit auf Englisch.']}};return T[k][l]}
+function uniqTimes(n,lv,day){const s=new Set(),out=[];let g=0;while(out.length<n&&g++<500){const t=randT(lv,day),k=day?t:t%720;if(!s.has(k)){s.add(k);out.push(t)}}return out}
+function wsSection(k,l,lv,num,sol,mr){const [c,bg,ic]=COL[k],[h,sub]=wsTitle(k,l),pc=o=>clockSVG(o.t,{print:1,min:mr,hands:o.hands});let body='',ans=[];
+ if(k==='lesen'){const ts=uniqTimes(8,lv);body=`<div class="cg">${ts.map(t=>`<div class="ci">${pc({t})}<div class="wl"></div></div>`).join('')}</div>`;ans=ts.map(t=>txt(t,l))}
+ if(k==='zeichnen'){const ts=uniqTimes(8,lv);body=`<div class="cg">${ts.map(t=>`<div class="ci"><div class="tx">${txt(t,l)}</div>${pc({t,hands:false})}</div>`).join('')}</div>`;ans=ts.map(t=>dig12(t))}
+ if(k==='digital'){const ts=uniqTimes(8,lv);body=`<div class="cg">${ts.map(t=>`<div class="ci">${pc({t})}<div class="dl">☀️ <i></i>:<i></i>${l==='en'?' <small>a.m.</small>':''}</div><div class="dl">🌙 <i></i>:<i></i>${l==='en'?' <small>p.m.</small>':''}</div></div>`).join('')}</div>`;
+  ans=ts.map(t=>{const a=t%720,b=a+720;return l==='en'?`${dig12(a)} a.m. / ${dig12(b)} p.m.`:`${dig24(a)} / ${dig24(b)}`})}
+ if(k==='tageszeit'){const ts=uniqTimes(8,lv,1);body=`<div class="cg">${ts.map(t=>{const d=TOD(t);return`<div class="ci">${pc({t})}<div class="tod">${d[0]} ${l==='en'?d[2]:d[1]}</div><div class="dl"><i></i>:<i></i>${l==='en'?' <small>a.m./p.m.</small>':' Uhr'}</div></div>`}).join('')}</div>`;
+  ans=ts.map(t=>l==='en'?dig12(t)+' '+ampm(t):dig24(t)+' Uhr')}
+ if(k==='verbinden'){const ts=uniqTimes(4,lv),sh=shuffle(ts.map((t,i)=>({t,i})));
+  body=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${ts.map((t,i)=>`<div class="ci">${pc({t})}<div style="width:12px;height:12px;border-radius:50%;background:${c}"></div></div>`).join('')}</div><div style="height:46px"></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${sh.map(o=>`<div class="ci" style="padding:8px"><div style="width:12px;height:12px;border-radius:50%;background:${c}"></div><div class="tx" style="min-height:0">${txt(o.t,l)}</div></div>`).join('')}</div>`;
+  ans=ts.map((t,i)=>`Uhr ${i+1} → ${txt(t,l)}`)}
+ if(k==='spaeter'){const ts=uniqTimes(4,lv),st=Math.max(stepOf(lv),5),ds=ts.map(()=>pick(st>=30?[30,60,90,120]:st===15?[15,30,45,60]:[5,10,15,20,25,30,40,45])),
+   dl=d=>l==='en'?(d<60?d+' minutes later':d===60?'1 hour later':d%60?Math.floor(d/60)+' h '+(d%60)+' min later':d/60+' hours later'):(d<60?'in '+d+' Minuten':d===60?'in 1 Stunde':d%60?'in '+Math.floor(d/60)+' Std. '+(d%60)+' Min.':'in '+d/60+' Stunden');
+  body=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${ts.map((t,i)=>`<div class="ci" style="flex-direction:row;justify-content:space-around"><div style="width:38%">${pc({t})}</div><div style="font-weight:800;color:${c};font-size:14px">➜<br>${dl(ds[i])}</div><div style="width:38%">${pc({t,hands:false})}</div></div>`).join('')}</div>`;
+  ans=ts.map((t,i)=>txt((t+ds[i])%1440,l)+' ('+dig12((t+ds[i])%1440)+')')}
+ sol.push([num,h,ans]);
+ return `<div class="sc" style="--c:${c};--t:${bg}"><h3><b>${num}</b>${h} <small style="font-weight:400;color:#666;font-size:11px">${sub}</small><span class="ic">${ic}</span></h3>${body}</div>`}
+function wsBuild(){const lv=$('#wLvl').value,lg=$('#wLang').value,types=$$('#wTypes input:checked').map(i=>i.value),pages=+$('#wPages').value,mr=$('#wMin').checked;
+ store.set('ws',{lg,types,pages,mr,sol:$('#wSol').checked});
+ if(!types.length){$('#out').innerHTML='<p class="note" style="text-align:center;padding:30px">Bitte mindestens eine Aufgabe auswählen.</p>';return}
+ let allSol=[],n=0;const out=$('#out');out.innerHTML='';
+ const head=()=>`<div class="pbar">🕒 ${lg==='en'?'Telling the time':lg==='both'?'Uhrzeit · Telling the time':'Die Uhrzeit'}<span style="margin-left:auto;font-size:14px;font-weight:600;opacity:.9">${LV.find(l=>l[0]===lv)[1].split(' ')[0]}</span></div><div class="nf"><span>Name: <i class="ln"></i></span><span>Datum: <i class="ln"></i></span></div>`;
+ for(let p=0;p<pages;p++){const pg=document.createElement('div');pg.className='pg';pg.innerHTML=head()+`<div class="ft">Klassenwerkzeuge · 3. Klasse · Seite ${p+1}</div>`;out.appendChild(pg);
+  const limit=pg.getBoundingClientRect().height-34;let list=shuffle(types.slice()),fails=0,i=0,placed=0;
+  while(fails<list.length&&placed<6){const t=list[i%list.length];i++;n++;const l=lg==='both'?(n%2?'de':'en'):lg;
+   const tmp=document.createElement('div');tmp.innerHTML=wsSection(t,l,lv,n,allSol,mr);const sec=tmp.firstChild;pg.insertBefore(sec,pg.querySelector('.ft'));
+   if(sec.getBoundingClientRect().bottom-pg.getBoundingClientRect().top>limit){sec.remove();allSol.pop();n--;fails++}else{fails=0;placed++}}
+  const secs=[...pg.querySelectorAll('.sc')];if(secs.length){const left=limit-(secs[secs.length-1].getBoundingClientRect().bottom-pg.getBoundingClientRect().top),g=Math.min(60,left/(secs.length+1));secs.forEach((x,i)=>x.style.marginTop=(i?8+g:8+g/3)+'px')}}
+ let html='';
+ if($('#wSol').checked)html+=`<div class="pg"><div class="pbar gr">✅ Lösungen</div><div class="sol">${allSol.map(([n,h,a])=>`<h4>${n}. ${h}</h4>${a.map((x,i)=>`<p>${String.fromCharCode(97+i)}) ${x}</p>`).join('')}`).join('')}</div><div class="ft">Lösungsseite</div></div>`;
+ out.insertAdjacentHTML('beforeend',html)}
+{const w=store.get('ws',null);if(w){$('#wLang').value=w.lg;$$('#wTypes input').forEach(i=>i.checked=w.types.includes(i.value));$('#wPages').value=w.pages;$('#wMin').checked=w.mr;$('#wSol').checked=w.sol}}
+$('#wsctl').addEventListener('change',wsBuild);$('#wGen').onclick=wsBuild;
+$('#wPrint').onclick=()=>{try{window.print()}catch(e){alert('Bitte Strg+P (oder Cmd+P) verwenden.')}};
+
+/* ---------- Modi & Sprache ---------- */
+let MODE='free';
+function setMode(m){MODE=m;$$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));['free','read','set','ws'].forEach(x=>$('#'+x).hidden=x!==m);
+ if(m==='free')fAll();if(m==='read')rNew();if(m==='set')sNew();if(m==='ws'){const map={de:'de',en:'en',both:'both'};if(!store.get('ws',null))$('#wLang').value=map[LANG];wsBuild()}}
+$$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function setLang(l){LANG=l;store.set('lang',l);$$('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));document.documentElement.lang=l==='en'?'en':'de';
+ if(MODE==='free')fAll();if(MODE==='read')rNew();if(MODE==='set')sNew()}
+$$('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+setLang(LANG);setMode('free');
+</script>
+</body>
+</html>

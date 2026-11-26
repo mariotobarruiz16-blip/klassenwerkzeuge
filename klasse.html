@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasse: Glücksrad & Gruppen</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#dde1ea;--accent:#2f6fde;--soft:#e8f0ff;--ok:#2e9e5b;--bad:#d9433a;--gold:#f2a33a}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--accent:#6c9bff;--soft:#222c44}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:2px 0 2px}.sub{color:var(--mute);margin:0 0 12px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.card h2 .cnt{margin-left:auto;font-size:13px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:99px;padding:2px 10px}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:10px;font:15px/1.5 inherit;font-family:inherit;background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.mini{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 12px;font-size:14px;cursor:pointer}
+.mini:hover{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:18px;font-weight:700;padding:12px 22px;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.kids{display:flex;flex-wrap:wrap;gap:6px}
+.kid{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:15px;font-weight:600;cursor:pointer}
+.kid.abs{opacity:.45;text-decoration:line-through;border-style:dashed}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 14px;font-size:16px;font-weight:700;cursor:pointer}
+.tab.act{background:var(--accent);border-color:var(--accent);color:#fff}
+details.list>summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;align-items:center;gap:8px}
+details.list>summary::-webkit-details-marker{display:none}
+details.list>summary::before{content:'▸';color:var(--mute)}details.list[open]>summary::before{content:'▾'}
+details.list>summary .cnt{margin-left:auto;font-size:13px;color:var(--accent);background:var(--soft);border-radius:99px;padding:2px 10px}
+.sect{margin-top:12px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+/* Rad */
+.wheelbox{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+@media(max-width:820px){.wheelbox{grid-template-columns:1fr}}
+.wheel{position:relative;max-width:620px;margin:0 auto;width:100%}
+.wheel canvas{width:100%;height:auto;display:block;cursor:pointer}
+.ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid var(--bad);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));z-index:2}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;background:var(--card);border:5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(14px,2.4vw,20px);cursor:pointer;user-select:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.side .btn{width:100%;margin-bottom:8px}
+.drawn{display:flex;flex-wrap:wrap;gap:6px}
+.drawn span{background:var(--soft);color:var(--accent);border-radius:99px;padding:4px 10px;font-weight:600;font-size:14px}
+label.sw{display:flex;align-items:center;gap:8px;font-size:15px;margin:6px 0;cursor:pointer}
+label.sw input{width:18px;height:18px}
+/* Ergebnis-Overlay */
+.win{position:fixed;inset:0;background:rgba(10,14,24,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.win .box{background:var(--card);border-radius:24px;padding:28px 36px;text-align:center;max-width:90vw;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.win .name{font-size:clamp(48px,11vw,120px);font-weight:900;line-height:1.05;margin:6px 0 18px;word-break:break-word}
+.win .tag{font-size:20px;color:var(--mute);font-weight:600}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.conf{position:fixed;top:-20px;width:12px;height:18px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* Gruppen */
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.team{background:var(--card);border:3px solid var(--c);border-radius:18px;padding:12px 14px;animation:pop .35s ease backwards}
+.team h3{margin:0 0 8px;font-size:22px;display:flex;align-items:center;gap:8px;color:var(--c)}
+.team h3 small{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.team .m{display:block;width:100%;text-align:left;font-size:clamp(18px,2.4vw,24px);font-weight:700;padding:5px 10px;margin:3px 0;border-radius:10px;border:2px solid transparent;background:var(--bg);color:var(--ink);cursor:pointer}
+.team .m.sel{border-color:var(--gold);background:#fff4dd;color:#1d2433}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.ctl select,.ctl input[type=number]{font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ctl input[type=number]{width:72px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:8px 12px;font-size:15px;cursor:pointer}
+.seg button.act{background:var(--accent);color:#fff;font-weight:700}
+/* Reihenfolge */
+.order{counter-reset:o;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.order div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:clamp(18px,2.2vw,24px);font-weight:700;display:flex;gap:10px;align-items:center;animation:pop .3s ease backwards}
+.order div b{background:var(--accent);color:#fff;border-radius:50%;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+/* Dienste */
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.job{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 14px;animation:pop .3s ease backwards}
+.job small{display:block;color:var(--mute);font-weight:600;font-size:14px}
+.job b{font-size:clamp(18px,2.3vw,24px)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px;font-size:17px}
+:fullscreen{background:var(--bg);overflow:auto}
+/* Punkte */
+.ptsbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.ptsbar .ziel{display:flex;align-items:center;gap:6px;font-size:15px}
+.ptsbar .ziel input{width:64px;font-size:15px;padding:6px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.team .sc{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.team .sc .n{font-size:40px;font-weight:900;color:var(--c);min-width:56px;text-align:center;line-height:1}
+.team .sc .n.bump{animation:bump .4s ease}
+@keyframes bump{40%{transform:scale(1.45)}}
+.pb{border:0;border-radius:10px;font-weight:800;font-size:17px;padding:7px 10px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.pb.plus{background:var(--c);color:#fff}
+.pb.minus{color:var(--mute)}
+.team .sc .pbs{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.team .goal{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:-4px 0 10px}
+.team .goal i{display:block;height:100%;background:var(--c);transition:width .4s}
+.crown{font-size:24px}
+/* Punktetafel groß */
+.board{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;padding:16px 20px 20px}
+.board .bt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.board .bt h2{margin:0 auto 0 0;font-size:26px}
+.board .cols{flex:1;display:flex;gap:16px;align-items:stretch;min-height:0}
+.board .col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.board .track{flex:1;width:100%;max-width:220px;position:relative;display:flex;align-items:flex-end;border-radius:18px;background:var(--card);border:2px solid var(--line);overflow:hidden}
+.board .fill{width:100%;background:var(--c);border-radius:14px 14px 0 0;transition:height .5s cubic-bezier(.2,1.2,.4,1);min-height:6px}
+.board .zl{position:absolute;left:0;right:0;border-top:3px dashed var(--ink);opacity:.45}
+.board .num{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:clamp(40px,7vw,96px);font-weight:900;color:var(--ink);text-shadow:0 2px 0 var(--card)}
+.board .num.bump{animation:bump .4s ease}
+.board .cr{height:46px;font-size:40px;line-height:46px}
+.board .tn{font-size:clamp(18px,2.4vw,30px);font-weight:900;color:var(--c);margin:8px 0 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.board .key{font-size:13px;color:var(--mute);font-weight:600;margin-left:4px}
+.board .pbs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.board .pb{font-size:22px;padding:10px 16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>🎡 Glücksrad & Gruppen</h1>
+ <p class="sub">Die Namen bleiben nur in diesem Browser gespeichert – sie werden nirgendwohin geschickt.</p>
+
+ <div class="card" id="listcard">
+  <details class="list" id="listdet">
+   <summary>👧🧒 Klassenliste <span class="cnt" id="cnt">0</span></summary>
+   <div class="sect">
+    <textarea id="names" placeholder="Namen hier einfügen – einer pro Zeile (oder mit Komma getrennt).&#10;&#10;Anna&#10;Ben&#10;Clara&#10;…"></textarea>
+    <div class="row">
+     <button class="btn" id="save">Liste übernehmen</button>
+     <button class="mini" id="nums">Nummern statt Namen…</button>
+     <button class="mini" id="exp">Als Datei sichern</button>
+     <label class="mini" style="display:inline-block">Datei laden<input type="file" id="imp" accept=".txt,text/plain" hidden></label>
+     <button class="mini" id="clr" style="margin-left:auto;color:var(--bad)">Liste löschen</button>
+    </div>
+    <p class="note">Tipp: Aus Excel, Word oder einer E-Mail kopieren und hier mit Strg+V einfügen. Doppelte und leere Zeilen werden entfernt.</p>
+   </div>
+   <div class="lbl">Heute da? Tippe auf ein Kind, das fehlt.</div>
+   <div class="kids" id="kids"></div>
+   <div class="row"><button class="mini" id="allin">Alle da</button><span class="note" id="present"></span></div>
+  </details>
+ </div>
+
+ <div class="tabs" id="tabs">
+  <button class="tab act" data-v="rad">🎡 Glücksrad</button>
+  <button class="tab" data-v="teams">👥 Gruppen</button>
+  <button class="tab" data-v="paare">🤝 Partner</button>
+  <button class="tab" data-v="order">🔢 Reihenfolge</button>
+  <button class="tab" data-v="dienste">🧹 Dienste</button>
+  <button class="mini" id="fs" style="margin-left:auto">⛶ Vollbild</button>
+ </div>
+
+ <div id="noone" class="card empty" hidden>Noch keine Klassenliste. Öffne oben <b>Klassenliste</b> und füge die Namen ein.</div>
+
+ <!-- Glücksrad -->
+ <section id="v-rad" class="view">
+  <div class="wheelbox">
+   <div class="wheel"><div class="ptr"></div><canvas id="cv" width="1000" height="1000"></canvas><div class="hub" id="hub">DREH!</div></div>
+   <div class="side card">
+    <button class="btn" id="spin">🎡 Drehen</button>
+    <label class="sw"><input type="checkbox" id="norep" checked> Wer dran war, ist raus (bis alle dran waren)</label>
+    <label class="sw"><input type="checkbox" id="snd" checked> Ton</label>
+    <div class="lbl">Schon dran <span id="dcnt"></span></div>
+    <div class="drawn" id="drawn"></div>
+    <button class="mini" id="reset" style="margin-top:10px">Rad wieder auffüllen</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- Gruppen -->
+ <section id="v-teams" class="view" hidden>
+  <div class="ctl">
+   <span class="seg" id="tmode"><button data-m="n" class="act">Anzahl Gruppen</button><button data-m="s">Kinder pro Gruppe</button></span>
+   <input type="number" id="tnum" min="2" max="12" value="4">
+   <select id="tstyle"><option value="tiere">Tier-Namen</option><option value="farben">Farben</option><option value="zahlen">Gruppe 1, 2, 3…</option></select>
+   <button class="btn" id="mk">👥 Gruppen bilden</button>
+   <button class="btn sec" id="mke" title="Gruppen ohne Namen – nur zum Punktesammeln">⭐ Nur Teams (ohne Namen)</button>
+  </div>
+  <div class="ptsbar" id="ptsbar" hidden>
+   <button class="btn" id="bigb" style="font-size:16px;padding:9px 16px">⭐ Punktetafel groß</button>
+   <button class="mini" id="undo">↩️ Rückgängig</button>
+   <button class="mini" id="win2">🏆 Gewinner zeigen</button>
+   <label class="ziel">🎯 Ziel <input type="number" id="ziel" min="0" max="999" placeholder="–"> Punkte</label>
+   <button class="mini" id="p0" style="margin-left:auto;color:var(--bad)">Punkte auf 0</button>
+  </div>
+  <p class="note" id="thint" hidden>Zum Tauschen: erst ein Kind antippen, dann ein Kind aus einer anderen Gruppe. Tasten 1–9 geben der Gruppe einen Punkt. Die Gruppen und Punkte bleiben gespeichert, bis du neue Gruppen bildest.</p>
+  <div class="teams" id="teams"></div>
+ </section>
+
+ <!-- Partner -->
+ <section id="v-paare" class="view" hidden>
+  <div class="ctl"><button class="btn" id="mkp">🤝 Partner auslosen</button><span class="note">Bei ungerader Zahl gibt es eine Dreiergruppe.</span></div>
+  <p class="note" id="phint" hidden>Zum Tauschen: erst ein Kind antippen, dann ein anderes.</p>
+  <div class="teams" id="paare"></div>
+ </section>
+
+ <!-- Reihenfolge -->
+ <section id="v-order" class="view" hidden>
+  <div class="ctl"><button class="btn" id="mko">🔢 Reihenfolge auslosen</button><span class="note">Zum Vorlesen, Vortragen, Aufstellen…</span></div>
+  <div class="order" id="order"></div>
+ </section>
+
+ <!-- Dienste -->
+ <section id="v-dienste" class="view" hidden>
+  <div class="card">
+   <details><summary style="cursor:pointer;font-weight:700">✏️ Dienste bearbeiten</summary>
+    <textarea id="jobs" style="min-height:120px;margin-top:8px"></textarea>
+    <p class="note">Ein Dienst pro Zeile. Für zwei Kinder pro Dienst: „x2“ ans Ende schreiben (z. B. „Austeilen x2“).</p>
+   </details>
+  </div>
+  <div class="ctl"><button class="btn" id="mkd">🧹 Dienste verteilen</button><label class="sw"><input type="checkbox" id="fair" checked> Möglichst Kinder, die zuletzt keinen Dienst hatten</label></div>
+  <div class="jobs" id="jobout"></div>
+ </section>
+</div>
+
+<div class="board" id="board" hidden>
+ <div class="bt"><h2>⭐ Punktetafel</h2><span class="ziel" id="bziel" style="font-weight:700;color:var(--mute)"></span>
+  <button class="mini" id="bundo">↩️ Rückgängig</button><button class="mini" id="bwin">🏆 Gewinner</button><button class="mini" id="bfs">⛶ Vollbild</button><button class="mini" id="bclose">✕ Schließen</button></div>
+ <div class="cols" id="bcols"></div>
+</div>
+
+<div class="win" id="win" hidden><div class="box"><div class="tag" id="wtag">Dran ist …</div><div class="name" id="wname"></div><button class="btn" id="wok">OK</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='kw-klasse-v1';
+const DEFJOBS='Tafeldienst\nBlumen gießen\nOrdnungsdienst\nAusteilen x2\nLicht und Fenster\nMüll trennen';
+let S={names:[],abs:[],drawn:[],norep:true,snd:true,jobs:DEFJOBS,lastJobs:[],tmode:'n',tnum:4,tstyle:'tiere'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const present=()=>S.names.filter(n=>!S.abs.includes(n));
+const COLS=['#e8553f','#f2a33a','#e6c229','#5bb85c','#2fa8a0','#2f8fde','#6b62d6','#b157c9','#e0569a','#8a6a4a','#3f7a4f','#d97a2b'];
+const TIERE=['🦁 Löwen','🐬 Delfine','🦊 Füchse','🐻 Bären','🦅 Adler','🐸 Frösche','🐼 Pandas','🐯 Tiger','🦉 Eulen','🐢 Schildkröten','🦒 Giraffen','🐝 Bienen'];
+const FARB=['🔴 Rot','🟠 Orange','🟡 Gelb','🟢 Grün','🔵 Türkis','🔷 Blau','🟣 Lila','💜 Violett','🌸 Pink','🟤 Braun','🌲 Tannengrün','🍊 Mandarine'];
+
+/* ---------- Klassenliste ---------- */
+function parse(t){const seen=new Set(),out=[];t.split(/[\n\r;,\t]+/).map(x=>x.trim().replace(/^\d+[.)]\s+/,'')).filter(Boolean).forEach(n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(n)}});return out}
+function setNames(list){S.names=list;S.abs=S.abs.filter(n=>list.includes(n));S.drawn=S.drawn.filter(n=>list.includes(n));S.lastJobs=S.lastJobs.filter(n=>list.includes(n));save();refresh()}
+$('#save').onclick=()=>{setNames(parse($('#names').value));$('#names').value=S.names.join('\n');if(S.names.length)$('#listdet').open=false};
+$('#nums').onclick=()=>{const n=parseInt(prompt('Wie viele Kinder sind in der Klasse?','22'),10);if(n>0&&n<=60){$('#names').value=Array.from({length:n},(_,i)=>'Nr. '+(i+1)).join('\n');setNames(parse($('#names').value))}};
+$('#clr').onclick=()=>{if(confirm('Die ganze Klassenliste aus diesem Browser löschen?')){$('#names').value='';S.abs=[];S.drawn=[];S.lastJobs=[];if(groups.some(g=>g.length)){groups=[];S.groups=[];S.pts=[];S.hist=[];S.zhit=[];renderGroups()}setNames([]);$('#listdet').open=true}};
+$('#exp').onclick=async()=>{if(!S.names.length)return;const txt=S.names.join('\n');let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}if(dl){try{await dl.save({filename:'klassenliste.txt',data:txt})}catch(e){}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='klassenliste.txt';document.body.appendChild(a);a.click();a.remove()};
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('#names').value=t;setNames(parse(t));$('#names').value=S.names.join('\n')});e.target.value=''};
+$('#kids').onclick=e=>{const b=e.target.closest('.kid');if(!b)return;const n=b.dataset.n;S.abs=S.abs.includes(n)?S.abs.filter(x=>x!==n):[...S.abs,n];save();refresh()};
+$('#allin').onclick=()=>{S.abs=[];save();refresh()};
+
+function refresh(){
+  const p=present();
+  $('#cnt').textContent=S.names.length?p.length+' / '+S.names.length:'leer';
+  $('#kids').innerHTML=S.names.map(n=>`<button class="kid${S.abs.includes(n)?' abs':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')||'<span class="note">Noch keine Namen.</span>';
+  $('#present').textContent=S.abs.length?S.abs.length+' fehlen heute':'';
+  $('#noone').hidden=!!S.names.length;$$('.view').forEach(v=>v.style.opacity=S.names.length||(v.id==='v-teams'&&groups.length)?1:.35);
+  drawWheel();showDrawn();
+}
+
+/* ---------- Tabs & Vollbild ---------- */
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;$$('.tab').forEach(x=>x.classList.toggle('act',x===t));$$('.view').forEach(v=>v.hidden=v.id!=='v-'+t.dataset.v);if(t.dataset.v==='rad')drawWheel()};
+$('#fs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else (d.documentElement.requestFullscreen?d.documentElement.requestFullscreen():null)};
+
+/* ---------- Ton & Konfetti ---------- */
+let AC=null;
+function tick(f=900,d=.03,v=.15){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tick(f,.25,.18),i*110))}
+function confetti(){for(let i=0;i<70;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=COLS[i%COLS.length];c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.4+'s';c.style.borderRadius=Math.random()<.5?'50%':'2px';document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
+function showWin(name,tag){$('#wtag').textContent=tag||'Dran ist …';$('#wname').textContent=name;$('#win').hidden=false;fanfare();confetti();$('#wok').focus()}
+$('#wok').onclick=()=>{$('#win').hidden=true};$('#win').onclick=e=>{if(e.target.id==='win')$('#win').hidden=true};
+
+/* ---------- Glücksrad ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');let ang=0,spinning=false;
+$('#norep').checked=S.norep;$('#snd').checked=S.snd;
+$('#norep').onchange=e=>{S.norep=e.target.checked;save();drawWheel()};
+$('#snd').onchange=e=>{S.snd=e.target.checked;save()};
+function pool(){const p=present();if(!S.norep)return p;const r=p.filter(n=>!S.drawn.includes(n));return r}
+function drawWheel(){
+  const W=1000,R=480,list=pool();cx.clearRect(0,0,W,W);
+  cx.save();cx.translate(W/2,W/2);
+  if(!list.length){cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle='#dde1ea';cx.fill();cx.fillStyle='#667085';cx.font='bold 44px system-ui';cx.textAlign='center';cx.fillText(present().length?'Alle waren dran! 🎉':'Keine Namen',0,-110);cx.restore();$('#spin').disabled=true;return}
+  $('#spin').disabled=false;
+  const n=list.length,seg=Math.PI*2/n;
+  const fs=Math.max(18,Math.min(56,Math.floor(1500/Math.max(n,6)/1.1)));
+  for(let i=0;i<n;i++){
+    const a0=ang+i*seg-Math.PI/2;
+    cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,R,a0,a0+seg);cx.closePath();
+    cx.fillStyle=n===1?COLS[5]:COLS[(i+(n%COLS.length===1&&i===n-1?1:0))%COLS.length];cx.fill();
+    cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=4;cx.stroke();
+    cx.save();cx.rotate(a0+seg/2);cx.textAlign='right';cx.textBaseline='middle';cx.fillStyle='#fff';
+    cx.font=`800 ${fs}px system-ui,sans-serif`;cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=4;
+    let t=list[i];const max=R-110;while(cx.measureText(t).width>max&&t.length>2)t=t.slice(0,-1);if(t!==list[i])t=t.slice(0,-1)+'…';
+    cx.fillText(t,R-28,0);cx.restore();
+  }
+  cx.beginPath();cx.arc(0,0,R,0,7);cx.lineWidth=14;cx.strokeStyle='#1d2433';cx.stroke();
+  cx.restore();
+}
+function winnerIdx(n){const seg=Math.PI*2/n;let a=((-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);return Math.floor(a/seg)%n}
+function spin(){
+  if(spinning)return;const list=pool();if(!list.length)return;
+  spinning=true;$('#spin').disabled=true;
+  const start=ang,dur=4200+Math.random()*1200,total=Math.PI*2*(5+Math.random()*3)+Math.random()*Math.PI*2,t0=performance.now();
+  const seg=Math.PI*2/list.length;let lastSeg=Math.floor(start/seg);
+  (function step(t){
+    const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3.2);ang=start+total*e;drawWheel();
+    const s=Math.floor(ang/seg);if(s!==lastSeg){lastSeg=s;tick(1100,.025,.12)}
+    if(k<1)requestAnimationFrame(step);
+    else{spinning=false;const w=list[winnerIdx(list.length)];
+      setTimeout(()=>{showWin(w);if(S.norep){S.drawn.push(w);save()}drawWheel();showDrawn()},250)}
+  })(t0);
+}
+function showDrawn(){const d=S.drawn.filter(n=>present().includes(n));$('#drawn').innerHTML=d.map(n=>`<span>${esc(n)}</span>`).join('')||'<span style="background:none;color:var(--mute);font-weight:400">noch niemand</span>';$('#dcnt').textContent=d.length?`(${d.length})`:'';$('#reset').hidden=!S.norep}
+$('#spin').onclick=spin;$('#hub').onclick=spin;cv.onclick=spin;
+$('#reset').onclick=()=>{S.drawn=[];save();drawWheel();showDrawn()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#v-rad').hidden&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'){e.preventDefault();if(!$('#win').hidden)$('#win').hidden=true;else spin()}});
+
+/* ---------- Gruppen ---------- */
+let groups=Array.isArray(S.groups)?S.groups:[],sel=null;
+if(!Array.isArray(S.pts)||S.pts.length!==groups.length)S.pts=groups.map(()=>0);
+if(!Array.isArray(S.hist))S.hist=[];
+if(!Array.isArray(S.zhit))S.zhit=[];
+$('#tnum').value=S.tnum;$('#tstyle').value=S.tstyle;$('#ziel').value=S.ziel||'';
+const setMode=m=>{S.tmode=m;$$('#tmode button').forEach(b=>b.classList.toggle('act',b.dataset.m===m));save()};setMode(S.tmode);
+$('#tmode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('#tnum').onchange=()=>{S.tnum=Math.max(2,Math.min(12,parseInt($('#tnum').value,10)||2));$('#tnum').value=S.tnum;save()};
+$('#tstyle').onchange=()=>{S.tstyle=$('#tstyle').value;save();if(groups.length){renderGroups();renderBoard()}};
+function split(list,k){const g=Array.from({length:k},()=>[]);shuffle(list).forEach((n,i)=>g[i%k].push(n));return shuffle(g)}
+function teamName(i){return S.tstyle==='tiere'?TIERE[i%12]:S.tstyle==='farben'?FARB[i%12]:'Gruppe '+(i+1)}
+const tIdx=i=>S.tnames?S.tnames[i]:i, tCol=i=>COLS[tIdx(i)%12], tNm=i=>teamName(tIdx(i));
+const hasPts=()=>S.pts.some(p=>p!==0);
+function setGroups(g){
+  if(hasPts()&&!confirm('Neue Gruppen bilden? Die Punkte der jetzigen Gruppen werden auf 0 gesetzt.'))return false;
+  groups=g;sel=null;S.tnames=shuffle([...Array(12).keys()]).slice(0,g.length);
+  S.pts=g.map(()=>0);S.hist=[];S.zhit=[];syncGroups();renderGroups();renderBoard();tick(700,.15);return true}
+function syncGroups(){S.groups=groups;save()}
+$('#mk').onclick=()=>{
+  const p=present();if(p.length<2)return;const v=S.tnum;
+  let k=S.tmode==='n'?v:Math.max(1,Math.round(p.length/v));k=Math.min(k,p.length);
+  setGroups(split(p,k))};
+$('#mke').onclick=()=>{
+  let k=parseInt(prompt('Wie viele Teams?',S.tmode==='n'?S.tnum:4),10);if(!(k>=2&&k<=12))return;
+  setGroups(Array.from({length:k},()=>[]))};
+
+/* ---------- Punkte ---------- */
+function addPt(i,d){
+  if(i<0||i>=groups.length)return;const before=S.pts[i];
+  S.pts[i]=Math.max(0,S.pts[i]+d);const real=S.pts[i]-before;if(!real)return;
+  S.hist.push([i,real]);if(S.hist.length>200)S.hist.shift();save();
+  if(real>0){tick(880,.08,.14);setTimeout(()=>tick(1320,.12,.12),70)}else tick(330,.12,.12);
+  renderGroups(i);renderBoard(i);
+  const z=+S.ziel||0;
+  if(z&&real>0&&before<z&&S.pts[i]>=z&&!S.zhit.includes(i)){S.zhit.push(i);save();setTimeout(()=>showWin(tNm(i),'🎯 Ziel erreicht!'),350)}
+}
+function undo(){const h=S.hist.pop();if(!h)return;S.pts[h[0]]=Math.max(0,S.pts[h[0]]-h[1]);
+  if(S.ziel&&S.pts[h[0]]<S.ziel)S.zhit=S.zhit.filter(x=>x!==h[0]);save();tick(500,.08);renderGroups();renderBoard()}
+function leaders(){const m=Math.max(0,...S.pts);return m>0?S.pts.map((p,i)=>p===m?i:-1).filter(i=>i>=0):[]}
+function showWinner(){if(!groups.length)return;const L=leaders();
+  if(!L.length){showWin('Noch keine Punkte','🏆 Gewinner');return}
+  showWin(L.map(tNm).join(' & '),L.length>1?`🏆 Unentschieden mit ${S.pts[L[0]]} Punkten`:`🏆 Gewonnen mit ${S.pts[L[0]]} Punkten`)}
+const pbtns=i=>`<button class="pb minus" data-p="${i}" data-d="-1">−1</button><button class="pb plus" data-p="${i}" data-d="1">+1</button><button class="pb plus" data-p="${i}" data-d="2">+2</button><button class="pb plus" data-p="${i}" data-d="5">+5</button>`;
+function goalW(i){const z=+S.ziel||0;return z?Math.min(100,S.pts[i]/z*100):0}
+
+function renderGroups(bump){
+  const any=groups.length>0,named=groups.some(g=>g.length);
+  $('#thint').hidden=!any;$('#ptsbar').hidden=!any;$('#undo').disabled=!S.hist.length;
+  const L=leaders(),z=+S.ziel||0;
+  $('#teams').innerHTML=groups.map((g,i)=>`<div class="team" style="--c:${tCol(i)};animation-delay:${i*.08}s"><h3>${L.includes(i)?'<span class="crown">👑</span>':''}${esc(tNm(i))}<small>${g.length?g.length:''}${i<9?` · Taste ${i+1}`:''}</small></h3>
+   <div class="sc"><span class="n${bump===i?' bump':''}">${S.pts[i]}</span><span class="pbs">${pbtns(i)}</span></div>
+   ${z?`<div class="goal" title="Ziel: ${z}"><i style="width:${goalW(i)}%"></i></div>`:''}
+   ${g.map((n,j)=>`<button class="m${sel&&sel[0]===i&&sel[1]===j?' sel':''}" data-g="${i}" data-j="${j}">${esc(n)}</button>`).join('')}</div>`).join('');
+  if(bump!==undefined)$$('#teams .team').forEach(t=>t.style.animation='none');
+  if(!named&&any)$('#thint').textContent='Tasten 1–9 geben dem Team einen Punkt. Teams und Punkte bleiben gespeichert, bis du neue bildest.';
+  else $('#thint').textContent='Zum Tauschen: erst ein Kind antippen, dann ein Kind aus einer anderen Gruppe. Tasten 1–9 geben der Gruppe einen Punkt. Gruppen und Punkte bleiben gespeichert, bis du neue bildest.';
+}
+function renderBoard(bump){
+  if($('#board').hidden)return;
+  const z=+S.ziel||0,L=leaders(),top=Math.max(z*1.12,...S.pts,5);
+  $('#bziel').textContent=z?`🎯 Ziel: ${z} Punkte`:'';$('#bundo').disabled=!S.hist.length;
+  $('#bcols').innerHTML=groups.map((g,i)=>`<div class="col" style="--c:${tCol(i)}">
+    <div class="cr">${L.includes(i)?'👑':''}</div>
+    <div class="track">${z?`<div class="zl" style="bottom:${z/top*100}%"></div>`:''}<div class="num${bump===i?' bump':''}">${S.pts[i]}</div><div class="fill" style="height:${S.pts[i]/top*100}%"></div></div>
+    <div class="tn">${esc(tNm(i))}${i<9?`<span class="key">[${i+1}]</span>`:''}</div>
+    <div class="pbs">${pbtns(i)}</div></div>`).join('');
+}
+function openBoard(){if(!groups.length)return;$('#board').hidden=false;renderBoard()}
+document.addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b)return;e.stopPropagation();addPt(+b.dataset.p,+b.dataset.d)},true);
+$('#bigb').onclick=openBoard;$('#bclose').onclick=()=>{$('#board').hidden=true};
+$('#bfs').onclick=()=>$('#fs').click();
+$('#undo').onclick=undo;$('#bundo').onclick=undo;$('#win2').onclick=showWinner;$('#bwin').onclick=showWinner;
+$('#ziel').onchange=()=>{const v=Math.max(0,Math.min(999,parseInt($('#ziel').value,10)||0));S.ziel=v;$('#ziel').value=v||'';S.zhit=v?S.pts.map((p,i)=>p>=v?i:-1).filter(i=>i>=0):[];save();renderGroups();renderBoard()};
+$('#p0').onclick=()=>{if(!hasPts()||!confirm('Alle Punkte auf 0 setzen? Die Gruppen bleiben.'))return;S.pts=groups.map(()=>0);S.hist=[];S.zhit=[];save();renderGroups();renderBoard()};
+document.addEventListener('keydown',e=>{
+  const tg=e.target.tagName;if(tg==='TEXTAREA'||tg==='INPUT'||tg==='SELECT'||!$('#win').hidden)return;
+  const onT=!$('#board').hidden||!$('#v-teams').hidden;if(!onT||!groups.length)return;
+  if(/^[1-9]$/.test(e.key)){e.preventDefault();addPt(+e.key-1,e.shiftKey?-1:1)}
+  else if((e.key==='z'&&(e.ctrlKey||e.metaKey))||e.key==='Backspace'){e.preventDefault();undo()}
+  else if(e.key==='Escape'&&!$('#board').hidden){$('#board').hidden=true}});
+function swapper(arrGetter,render){return e=>{const b=e.target.closest('.m');if(!b)return;const G=arrGetter(),i=+b.dataset.g,j=+b.dataset.j;
+  if(!sel){sel=[i,j]}else if(sel[0]===i&&sel[1]===j){sel=null}else{const [a,c]=sel;[G[a][c],G[i][j]]=[G[i][j],G[a][c]];sel=null;tick(800,.06)}render();
+  $$('.team').forEach(t=>t.style.animation='none')}}
+$('#teams').onclick=swapper(()=>groups,()=>{renderGroups();syncGroups()});
+
+/* ---------- Partner ---------- */
+let pairs=[];
+$('#mkp').onclick=()=>{const p=shuffle(present());if(p.length<2)return;pairs=[];for(let i=0;i<p.length;i+=2)pairs.push(p.slice(i,i+2));
+  if(pairs.length>1&&pairs[pairs.length-1].length===1){pairs[pairs.length-2].push(pairs.pop()[0])}sel=null;renderPairs();tick(700,.15)};
+function renderPairs(){$('#phint').hidden=!pairs.length;$('#paare').innerHTML=pairs.map((g,i)=>`<div class="team" style="--c:${COLS[i%12]};animation-delay:${i*.05}s"><h3>${i+1}<small>${g.length===3?'Dreiergruppe':''}</small></h3>${g.map((n,j)=>`<button class="m${sel&&sel[0]===i&&sel[1]===j?' sel':''}" data-g="${i}" data-j="${j}">${esc(n)}</button>`).join('')}</div>`).join('')}
+$('#paare').onclick=swapper(()=>pairs,renderPairs);
+
+/* ---------- Reihenfolge ---------- */
+$('#mko').onclick=()=>{const p=shuffle(present());if(!p.length)return;$('#order').innerHTML=p.map((n,i)=>`<div style="animation-delay:${i*.04}s"><b>${i+1}</b>${esc(n)}</div>`).join('');tick(700,.15)};
+
+/* ---------- Dienste ---------- */
+$('#jobs').value=S.jobs;$('#jobs').onchange=()=>{S.jobs=$('#jobs').value;save()};
+$('#mkd').onclick=()=>{
+  S.jobs=$('#jobs').value;const jobs=[];
+  S.jobs.split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^(.*?)\s*[x×]\s*(\d+)$/i);const name=m?m[1]:l,c=m?Math.min(6,+m[2]):1;jobs.push({name,c})});
+  const p=present();if(!p.length||!jobs.length)return;
+  let fresh=shuffle(p.filter(n=>!S.lastJobs.includes(n))),old=shuffle(p.filter(n=>S.lastJobs.includes(n)));
+  let queue=$('#fair').checked?[...fresh,...old]:shuffle(p);const used=[];
+  const out=jobs.map(j=>{const kids=[];for(let i=0;i<j.c;i++){if(!queue.length)queue=shuffle(p.filter(n=>!kids.includes(n)));const k=queue.shift();if(k){kids.push(k);used.push(k)}}return {name:j.name,kids}});
+  S.lastJobs=[...new Set(used)];save();
+  $('#jobout').innerHTML=out.map((j,i)=>`<div class="job" style="--c:${COLS[i%12]};animation-delay:${i*.06}s"><small>${esc(j.name)}</small><b>${j.kids.map(esc).join(' & ')||'–'}</b></div>`).join('');tick(700,.15)};
+
+/* ---------- Start ---------- */
+$('#names').value=S.names.join('\n');
+if(!S.names.length)$('#listdet').open=true;
+refresh();renderGroups();
+</script>
+</body>
+</html>
