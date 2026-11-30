@@ -62,11 +62,17 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10
  <div class="grid">
   <section class="card">
    <h2>1 · Material</h2>
-   <textarea id="src" placeholder="Hier die Aufgabe, den Text oder das Arbeitsblatt einfügen …&#10;&#10;Tipp: Aus einem PDF/Foto vorher den Text kopieren. Keine Namen von Kindern einfügen."></textarea>
+   <div class="row" style="margin-bottom:8px">
+    <button class="mini" id="pdfbtn">📄 PDF laden</button>
+    <button class="mini" id="ex">💡 Beispiel</button>
+    <input type="file" id="pdf" accept="application/pdf,.pdf" hidden>
+   </div>
+   <textarea id="src" placeholder="Hier die Aufgabe, den Text oder das Arbeitsblatt einfügen – oder oben ein PDF laden (auch per Drag &amp; Drop).&#10;&#10;Keine Namen von Kindern einfügen."></textarea>
    <div class="row" style="margin-top:8px;justify-content:space-between">
     <span class="note" id="cnt">0 Zeichen</span>
     <button class="mini" id="clr">Leeren</button>
    </div>
+   <p class="note" id="pdfmsg" hidden></p>
   </section>
 
   <section class="card">
@@ -218,8 +224,64 @@ $('#go-api').onclick=async()=>{
 // ---- UI
 function mode(m){$('#p-prompt').hidden=m!=='prompt';$('#p-api').hidden=m!=='api';$('#m-prompt').classList.toggle('act',m==='prompt');$('#m-api').classList.toggle('act',m==='api')}
 $('#m-prompt').onclick=()=>mode('prompt');$('#m-api').onclick=()=>mode('api');
-$('#src').addEventListener('input',()=>$('#cnt').textContent=$('#src').value.length+' Zeichen');
-$('#clr').onclick=()=>{$('#src').value='';$('#cnt').textContent='0 Zeichen';$('#out').innerHTML=''};
+const upd=()=>$('#cnt').textContent=$('#src').value.length+' Zeichen';
+$('#src').addEventListener('input',upd);
+const EX=`Mathe, Klasse 3 – Plus und Minus bis 1000
+
+1. Rechne.
+   a) 245 + 130 = ______
+   b) 478 + 215 = ______
+   c) 702 - 358 = ______
+
+2. Lisa hat 350 Sticker. Sie bekommt von ihrer Oma noch 125 Sticker. Wie viele Sticker hat Lisa jetzt? Schreibe einen Antwortsatz.
+
+3. Ergänze die Zahlenmauer.
+   Unten: 120 | 80 | 50
+
+4. Finde den Fehler und verbessere ihn: 530 - 270 = 340`;
+$('#ex').onclick=()=>{$('#src').value=EX;upd();$('#subj').value=$('#subj').value||'Mathe'};
+// ---- PDF
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfLib=null;
+function loadPdfjs(){
+  if(pdfLib)return pdfLib;
+  return pdfLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';
+    sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';res(window.pdfjsLib)};
+    sc.onerror=()=>{pdfLib=null;rej(new Error('PDF-Bibliothek konnte nicht geladen werden (Internet?)'))};document.head.appendChild(sc)});
+}
+async function pdfText(file){
+  const lib=await loadPdfjs();
+  const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pages=[];
+  for(let i=1;i<=doc.numPages;i++){
+    const items=(await (await doc.getPage(i)).getTextContent()).items.filter(t=>t.str!==undefined);
+    let lines=[],y=null,cur='';
+    for(const t of items){
+      const ty=Math.round(t.transform[5]);
+      if(y!==null&&Math.abs(ty-y)>3){lines.push(cur.trim());cur=''}
+      cur+=(cur&&!/\s$/.test(cur)&&t.str&&!/^\s/.test(t.str)?' ':'')+t.str;y=ty;
+    }
+    lines.push(cur.trim());
+    pages.push(lines.filter(Boolean).join('\n'));
+  }
+  return {text:pages.join('\n\n').trim(),n:doc.numPages};
+}
+async function readPdf(file){
+  const m=$('#pdfmsg');m.hidden=false;m.textContent='PDF wird gelesen …';
+  try{
+    const {text,n}=await pdfText(file);
+    if(text.length<20){m.textContent='In diesem PDF wurde kein Text gefunden – wahrscheinlich ein Scan oder Foto. Bitte den Text abtippen oder per Texterkennung (OCR) umwandeln.';return}
+    $('#src').value=text;upd();
+    m.textContent=`✓ ${file.name}: ${n} Seite${n>1?'n':''} gelesen. Bitte den Text kurz prüfen – bei Tabellen und Spalten kann die Reihenfolge durcheinander sein.`;
+  }catch(e){m.textContent='Fehler: '+e.message}
+}
+const pick=f=>{if(!f)return;if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){alert('Bitte eine PDF-Datei wählen.');return}readPdf(f)};
+$('#pdfbtn').onclick=()=>$('#pdf').click();
+$('#pdf').onchange=e=>{pick(e.target.files[0]);e.target.value=''};
+const dz=$('#src');
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault()}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f){e.preventDefault();pick(f)}});
+$('#clr').onclick=()=>{$('#src').value='';upd();$('#out').innerHTML='';$('#pdfmsg').hidden=true};
 {const k=store.get('kw_adapter_key');if(k){$('#key').value=k;$('#remember').checked=true}}
 </script>
 </body>
