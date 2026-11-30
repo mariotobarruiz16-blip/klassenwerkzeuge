@@ -129,7 +129,6 @@ i.nb{display:inline-block;width:24px;height:24px;border:1.5px solid var(--c);bor
   <a class="tool" href="#einmaleins"><div class="ic">✖️</div><h2>Einmaleins-Spiel</h2><p>Zufällige Aufgaben mit Punkten, Serien und Stufen.</p></a>
   <a class="tool" href="#karten"><div class="ic">🃏</div><h2>Englisch-Karteikarten</h2><p>Lernen, Quiz, Buchstabieren, Memory mit Teams und Karten zum Ausdrucken.</p></a>
   <a class="tool" href="#uhr"><div class="ic">🕒</div><h2>Uhrzeit lernen</h2><p>Lernuhr zum Ziehen, Quiz und A4-Arbeitsblätter – auf Deutsch und Englisch.</p></a>
-  <a class="tool" href="#adapter"><div class="ic">✨</div><h2>Aufgaben-Adapter</h2><p>Aufgabe einfügen → leichter, schwerer, weniger Text, DaZ und mit Hilfen.</p></a>
  </div>
 </main>
 
@@ -630,7 +629,7 @@ function setBingo(k){
 document.querySelectorAll('.btabs button').forEach(x=>x.addEventListener('click',()=>setBingo(x.dataset.bk)));
 function route(){
   if(location.hash==='#mathebingo'){try{localStorage.setItem('kw_bingo','mathe')}catch(e){}history.replaceState(null,'','#bingo')}
-  const TOOLS={'#einmaleins':'einmaleins.html','#karten':'karteikarten.html','#klasse':'klasse.html','#uhr':'uhr.html','#timer':'timer.html','#adapter':'adapter.html'},tl=TOOLS[location.hash],en=location.hash==='#englisch',de=location.hash==='#deutsch',f=location.hash==='#blatt'||en||de,s=location.hash==='#sach',b=location.hash==='#bingo';
+  const TOOLS={'#einmaleins':'einmaleins.html','#karten':'karteikarten.html','#klasse':'klasse.html','#uhr':'uhr.html','#timer':'timer.html'},tl=TOOLS[location.hash],en=location.hash==='#englisch',de=location.hash==='#deutsch',f=location.hash==='#blatt'||en||de,s=location.hash==='#sach',b=location.hash==='#bingo';
   $('#home').hidden=f||s||b||!!tl;$('#tool').hidden=!tl;if(tl&&$('#toolf').getAttribute('src')!==tl)$('#toolf').setAttribute('src',tl);$('#blatt').hidden=!f;$('#sach').hidden=!s;$('#bingo').hidden=!b;$('#back').hidden=!(f||s||b||tl);
   if(s&&!$('#sachf').getAttribute('src'))$('#sachf').setAttribute('src','sachunterricht.html');
   if(b){let k='mathe';try{k=localStorage.getItem('kw_bingo')||'mathe'}catch(e){}setBingo(k)}
