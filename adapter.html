@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aufgaben-Adapter</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#dde1ea;--accent:#7a45d6;--soft:#f0e9fc;--ok:#2e9e5b;--okbg:#e4f6ea;--bad:#d9433a;--badbg:#fde8e6;--warn:#fff4dc}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--accent:#b794f6;--soft:#2a2342;--okbg:#17301f;--badbg:#3a1c1a;--warn:#3a2f17}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+textarea{width:100%;min-height:260px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);font:15px/1.45 inherit;font-family:inherit}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+select,input[type=text],input[type=password]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font:inherit;width:100%}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+.vers{display:grid;gap:6px}
+.v{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.v:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.v input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.v b{display:block}.v small{color:var(--mute)}
+.btn{border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;padding:11px 18px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:var(--soft);color:var(--accent)}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 10px;font-size:14px;cursor:pointer}
+.mini:hover{border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modes{display:flex;gap:6px;margin-bottom:10px}
+.modes button{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font-weight:700;cursor:pointer;font-size:14px}
+.modes button.act{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{background:var(--warn);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:10px}
+.out{margin-top:14px;display:grid;gap:12px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.res header{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--soft);flex-wrap:wrap}
+.res header b{font-size:16px}
+.res pre{margin:0;padding:14px;white-space:pre-wrap;word-wrap:break-word;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.res.err pre{color:var(--bad)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media print{
+  body{background:#fff;color:#000}.wrap>*:not(#printarea){display:none!important}
+  #printarea{display:block!important;margin:0}.out{display:block}
+  .res{border:0;border-radius:0;break-inside:avoid;page-break-after:always;background:#fff}
+  .res header{background:none;border-bottom:2px solid #000;padding:0 0 6px}.res header .row{display:none}
+  .res pre{font-size:13pt;color:#000;padding:10px 0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>✨ Aufgaben-Adapter</h1>
+ <p class="sub">Arbeitsblatt, Text oder Aufgabe einfügen → leichter, schwerer, weniger Text, DaZ und Hilfen.</p>
+
+ <div class="grid">
+  <section class="card">
+   <h2>1 · Material</h2>
+   <textarea id="src" placeholder="Hier die Aufgabe, den Text oder das Arbeitsblatt einfügen …&#10;&#10;Tipp: Aus einem PDF/Foto vorher den Text kopieren. Keine Namen von Kindern einfügen."></textarea>
+   <div class="row" style="margin-top:8px;justify-content:space-between">
+    <span class="note" id="cnt">0 Zeichen</span>
+    <button class="mini" id="clr">Leeren</button>
+   </div>
+  </section>
+
+  <section class="card">
+   <h2>2 · Versionen</h2>
+   <div class="vers" id="vers"></div>
+   <div class="row" style="margin-top:6px">
+    <div style="flex:1;min-width:120px"><label class="f" for="grade">Klassenstufe</label>
+     <select id="grade"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
+    <div style="flex:2;min-width:160px"><label class="f" for="subj">Fach (optional)</label>
+     <input type="text" id="subj" placeholder="z. B. Mathe, Deutsch, Sachunterricht"></div>
+   </div>
+   <div id="dazopt" class="row">
+    <div style="flex:1;min-width:120px"><label class="f" for="lvl">DaZ-Niveau</label>
+     <select id="lvl"><option value="A1">A1 – Anfänger</option><option value="A2" selected>A2 – Grundlagen</option><option value="B1">B1 – fortgeschritten</option></select></div>
+    <div style="flex:2;min-width:160px"><label class="f" for="l1">Herkunftssprache (optional)</label>
+     <input type="text" id="l1" placeholder="z. B. Arabisch, Ukrainisch, Türkisch"></div>
+   </div>
+  </section>
+ </div>
+
+ <section class="card" style="margin-top:14px">
+  <h2>3 · Erzeugen</h2>
+  <div class="modes">
+   <button id="m-prompt" class="act">📋 Prompt kopieren</button>
+   <button id="m-api">⚡ Direkt mit Claude</button>
+  </div>
+  <div id="p-prompt">
+   <p class="note" style="margin:0 0 8px">Für jede Version entsteht ein fertiger Prompt. Kopieren und in Claude, ChatGPT, schulisches KI-Tool usw. einfügen. Kein Konto-Schlüssel nötig.</p>
+   <button class="btn" id="go-prompt">Prompts erstellen</button>
+  </div>
+  <div id="p-api" hidden>
+   <label class="f" for="key" style="margin-top:0">Anthropic-API-Schlüssel</label>
+   <div class="row"><input type="password" id="key" placeholder="sk-ant-…" autocomplete="off" style="flex:1;min-width:200px">
+    <label class="row" style="font-size:14px"><input type="checkbox" id="remember"> auf diesem Gerät merken</label></div>
+   <div class="warn">⚠️ Der Schlüssel bleibt im Browser und geht nur an api.anthropic.com. Material und Schlüssel verlassen diesen Rechner Richtung Anthropic – <b>keine Schülernamen oder personenbezogene Daten</b> einfügen und die Schulregeln zum Datenschutz beachten. Nicht auf geteilten Schulrechnern speichern.</div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="go-api">Versionen erzeugen</button><span class="note" id="status" style="margin:0"></span></div>
+  </div>
+ </section>
+
+ <div id="printarea"><div class="out" id="out"></div></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+const VERSIONS=[
+ {id:'easy',icon:'🟢',name:'Leichtere Version',desc:'Kleinere Schritte, einfachere Zahlen und Wörter, gleiches Lernziel.',
+  rule:`Erstelle eine LEICHTERE Version.
+- Behalte das Lernziel und den Aufgabentyp bei.
+- Zerlege schwierige Aufgaben in kleinere, klar nummerierte Schritte.
+- Nutze einfachere Zahlenräume bzw. einfachere Wörter, kürzere Sätze und bekannte Alltagsbeispiele.
+- Reduziere, wenn sinnvoll, die Anzahl der Aufgaben (aber nicht unter 3).
+- Gib bei der ersten Aufgabe ein vollständig gelöstes Beispiel vor.`},
+ {id:'hard',icon:'🔴',name:'Schwerere Version',desc:'Mehr Transfer und Denkaufgaben für schnelle Kinder.',
+  rule:`Erstelle eine SCHWERERE VERSION (Differenzierung nach oben).
+- Gleiches Thema, aber mit höherem Anspruch: größere Zahlenräume, mehrschrittige Aufgaben, Transfer, „Begründe“-Fragen, Fehler finden oder eigene Aufgaben erfinden.
+- Mindestens eine offene Denk- oder Knobelaufgabe am Ende.
+- Keine zusätzliche Textmenge ohne Grund; die Aufgaben sollen anspruchsvoller, nicht länger sein.`},
+ {id:'short',icon:'✂️',name:'Weniger Text',desc:'Gleiche Aufgabe, deutlich kürzer und übersichtlicher.',
+  rule:`Erstelle eine Version mit WENIGER TEXT.
+- Kürze Einleitungen und Erklärungen auf das Nötigste, kurze Sätze (max. ca. 8–10 Wörter).
+- Eine Anweisung pro Satz, Operatoren (Lies, Schreibe, Verbinde, Kreuze an, Rechne) fett oder in Großbuchstaben am Satzanfang.
+- Nutze Stichpunkte, Nummerierung und Platzhalter (z. B. ______) statt Fließtext.
+- Der Inhalt und das Lernziel dürfen sich nicht ändern.`},
+ {id:'daz',icon:'🌍',name:'DaZ-Version',desc:'Sprachlich vereinfacht, mit Wortschatzhilfe und Bildideen.',daz:true,
+  rule:`Erstelle eine Version für Kinder mit Deutsch als Zweitsprache (DaZ).
+- Das FACHLICHE Niveau bleibt gleich, nur die SPRACHE wird vereinfacht.
+- Kurze Hauptsätze, Präsens, keine Nebensatzketten, keine Redewendungen, keine Passivformen, Nomen mit Artikel.
+- Erst ein kleiner Wortschatzkasten (5–10 Schlüsselwörter mit Artikel, Einzahl/Mehrzahl, kurzer einfacher Erklärung und einem passenden Emoji bzw. einer Bildidee zum Zeichnen/Aufkleben).
+- Wo sinnvoll, Satzanfänge oder Satzbausteine zum Antworten vorgeben („Ich sehe …“, „Das ist …“).
+- Fachbegriffe beibehalten, aber im Wortschatzkasten erklären.`},
+ {id:'hints',icon:'💡',name:'Version mit Hilfen',desc:'Gestufte Tipps pro Aufgabe + Lösung für die Lehrkraft.',
+  rule:`Erstelle eine Version MIT HILFEN (Scaffolding).
+- Die Aufgaben bleiben inhaltlich gleich.
+- Gib zu jeder Aufgabe bis zu drei Hilfe-Stufen: 💡 1 = Denkanstoß/Frage, 💡 2 = Strategie oder Rechenweg-Hinweis, 💡 3 = fast vollständiges Teilbeispiel (ohne die Lösung zu verraten).
+- Formatiere so, dass die Hilfen unter jeder Aufgabe stehen und beim Ausdrucken abgedeckt/umgeklappt werden können.
+- Füge am Ende einen separaten Abschnitt „Lösungen (nur Lehrkraft)“ hinzu.`}
+];
+
+$('#vers').innerHTML=VERSIONS.map(v=>`<label class="v"><input type="checkbox" value="${v.id}" checked><span><b>${v.icon} ${v.name}</b><small>${v.desc}</small></span></label>`).join('');
+const sel=()=>[...document.querySelectorAll('#vers input:checked')].map(i=>VERSIONS.find(v=>v.id===i.value));
+const syncDaz=()=>{$('#dazopt').hidden=!sel().some(v=>v.daz)};
+document.querySelectorAll('#vers input').forEach(i=>i.addEventListener('change',syncDaz));syncDaz();
+
+const COMMON=`Du unterstützt eine Grundschullehrkraft in Deutschland bei der Differenzierung von Unterrichtsmaterial.
+Regeln für alle Versionen:
+- Schreibe auf Deutsch, kindgerecht, klar und gut druckbar.
+- Behalte das Lernziel bei, erfinde keine falschen Fakten und ändere keine fachlichen Inhalte.
+- Gib NUR das fertige Arbeitsmaterial aus (keine Einleitung, keine Erklärung deiner Änderungen).
+- Nutze einfache Formatierung (Nummerierung, Leerzeilen, ______ für Schreiblinien), kein Markdown-Overhead wie Tabellen oder Überschriften-Ebenen.`;
+
+function buildPrompt(v){
+  const g=$('#grade').value,subj=$('#subj').value.trim(),src=$('#src').value.trim();
+  let ctx=`Zielgruppe: Klasse ${g}${subj?`, Fach: ${subj}`:''}.`;
+  if(v.daz){ctx+=` Sprachniveau der Kinder: ${$('#lvl').value} (GER).`;const l1=$('#l1').value.trim();if(l1)ctx+=` Herkunftssprache: ${l1} – ergänze im Wortschatzkasten zu jedem Wort eine kurze Übersetzung in diese Sprache, mit dem Hinweis, dass die Übersetzung von einer Lehrkraft/Muttersprachler geprüft werden sollte.`}
+  return `${COMMON}\n\n${ctx}\n\n${v.rule}\n\n=== ORIGINALMATERIAL ===\n${src}\n=== ENDE ===`;
+}
+
+function check(){
+  if(!$('#src').value.trim()){alert('Bitte zuerst Material einfügen.');return null}
+  const s=sel();if(!s.length){alert('Bitte mindestens eine Version auswählen.');return null}
+  return s;
+}
+function copy(text,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='✓ Kopiert';setTimeout(()=>btn.textContent=o,1400)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(done,()=>fallback());else fallback();
+  function fallback(){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){alert('Kopieren nicht möglich – bitte Text markieren und manuell kopieren.')}t.remove()}
+}
+function card(v,label){
+  const d=document.createElement('article');d.className='res';
+  d.innerHTML=`<header><b>${v.icon} ${esc(v.name)}</b><span class="row"><button class="mini" data-c>📋 Kopieren</button><button class="mini" data-p>🖨️ Drucken</button></span></header><pre></pre>`;
+  d.querySelector('[data-p]').onclick=()=>{document.querySelectorAll('.res').forEach(x=>x.hidden=x!==d);window.print();document.querySelectorAll('.res').forEach(x=>x.hidden=false)};
+  $('#out').appendChild(d);return d;
+}
+
+// ---- Modus: Prompt
+$('#go-prompt').onclick=()=>{
+  const s=check();if(!s)return;$('#out').innerHTML='';
+  for(const v of s){const d=card(v),p=buildPrompt(v);d.querySelector('pre').textContent=p;d.querySelector('[data-c]').onclick=e=>copy(p,e.target);d.querySelector('[data-p]').remove()}
+  $('#out').scrollIntoView({behavior:'smooth'});
+};
+
+// ---- Modus: API
+const MODEL='claude-sonnet-5-5';
+async function callClaude(key,prompt){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:MODEL,max_tokens:4000,messages:[{role:'user',content:prompt}]})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error&&j.error.message||('HTTP '+r.status));
+  return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+}
+$('#go-api').onclick=async()=>{
+  const s=check();if(!s)return;
+  const key=$('#key').value.trim();if(!key){alert('Bitte API-Schlüssel eingeben (oder „Prompt kopieren“ nutzen).');return}
+  if($('#remember').checked)store.set('kw_adapter_key',key);else store.del('kw_adapter_key');
+  $('#out').innerHTML='';$('#go-api').disabled=true;$('#status').textContent='Erzeuge …';
+  let pending=s.length;
+  await Promise.all(s.map(async v=>{
+    const d=card(v),pre=d.querySelector('pre');pre.innerHTML='<span class="spin"></span>Wird erstellt …';
+    try{const t=await callClaude(key,buildPrompt(v));pre.textContent=t;d.querySelector('[data-c]').onclick=e=>copy(t,e.target)}
+    catch(e){d.classList.add('err');pre.textContent='Fehler: '+e.message;d.querySelector('[data-c]').remove();d.querySelector('[data-p]').remove()}
+    $('#status').textContent=--pending?`Noch ${pending} …`:'Fertig. Bitte alles vor dem Einsatz prüfen.';
+  }));
+  $('#go-api').disabled=false;
+};
+
+// ---- UI
+function mode(m){$('#p-prompt').hidden=m!=='prompt';$('#p-api').hidden=m!=='api';$('#m-prompt').classList.toggle('act',m==='prompt');$('#m-api').classList.toggle('act',m==='api')}
+$('#m-prompt').onclick=()=>mode('prompt');$('#m-api').onclick=()=>mode('api');
+$('#src').addEventListener('input',()=>$('#cnt').textContent=$('#src').value.length+' Zeichen');
+$('#clr').onclick=()=>{$('#src').value='';$('#cnt').textContent='0 Zeichen';$('#out').innerHTML=''};
+{const k=store.get('kw_adapter_key');if(k){$('#key').value=k;$('#remember').checked=true}}
+</script>
+</body>
+</html>
