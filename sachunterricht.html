@@ -298,7 +298,7 @@ header.top{display:flex;align-items:center;gap:18px;padding:10px 20px;background
 .edbar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap}
 #v-hilfe li{margin-bottom:8px}
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
-#dlg[hidden]{display:none}
+#dlg[hidden],#supd[hidden]{display:none!important}
 #dlg>div{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:90%}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:.25s;z-index:60;pointer-events:none}
 #toast.show{transform:translate(-50%,0);opacity:1}
@@ -389,6 +389,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
       <li>Klicke auf „Drucken / als PDF speichern“. Im Druckfenster: Papierformat A4, Ränder „Keine“ oder „Standard“, Skalierung 100 %. Für farbige Lösungen „Hintergrundgrafiken“ einschalten.</li>
       <li>„Neu mischen“ erzeugt eine andere Variante (andere Reihenfolge, andere Wörter in Rätseln), zum Beispiel für den Sitznachbarn.</li>
       <li>Unter jeder Seite gibt es „Nur diese Seite drucken“.</li>
+      <li>Erscheint kein Druckfenster (z. B. auf dem iPad oder in der eingebetteten Ansicht), öffnet sich ein Hinweis: „In neuem Tab öffnen“ oder „herunterladen“ – dort startet der Druck automatisch.</li>
     </ol>
     <h3>Tafel</h3>
     <ul><li><b>Präsentation:</b> Einstieg, Bilder zum gemeinsamen Beschriften, Merksätze, Abläufe und Lesetext – groß für Beamer oder Smartboard.</li><li><b>Quiz:</b> Die Klasse beantwortet gemeinsam Fragen, mit Punktezähler.</li><li><b>Lernkarten:</b> Wort zeigen, Kinder erklären, Karte umdrehen.</li><li>Bedienung mit den Pfeiltasten oder der Leertaste; „Vollbild“ für die Tafel.</li></ul>
@@ -1916,7 +1917,55 @@ function renderPreview() {
 function printOne(i) {
   document.body.classList.add("print-one"); $("#pg" + i).closest(".pw").classList.add("print-this");
   const done = () => { document.body.classList.remove("print-one"); $$(".print-this").forEach(e => e.classList.remove("print-this")); window.removeEventListener("afterprint", done); };
-  window.addEventListener("afterprint", done); window.print(); setTimeout(done, 1500);
+  window.addEventListener("afterprint", done);
+  tryPrint(() => { done(); printFallback([i]); }); setTimeout(done, 1500);
+}
+// Drucken mit Ausweichweg: Im eingebetteten Fenster (iframe, z. B. iPad oder Artefakt-Ansicht)
+// blockieren manche Browser window.print(). Dann werden die Blätter als eigene Seite geöffnet.
+let suPrinted = false;
+window.addEventListener("beforeprint", () => { suPrinted = true; });
+function tryPrint(onFail) {
+  suPrinted = false;
+  try { window.print(); } catch (e) {}
+  setTimeout(() => { if (!suPrinted) onFail(); }, 500);
+}
+function sheetName() { return "Sachunterricht-" + new Date().toISOString().slice(0, 10); }
+function sheetHTML(idx) {
+  const all = $$("#preview .page"); all.forEach(autoFit);
+  const pages = (idx ? idx.map(i => $("#pg" + i)) : all).filter(Boolean);
+  const css = $$("style").map(s => s.textContent).join("\n");
+  const font = '<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">';
+  return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + sheetName() + '</title>' + font + '<style>' + css +
+    '\nbody{margin:0;background:#fff}@media screen{body{background:#e7e4dc;padding:14px 0}.page{margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}}' +
+    '@media print{body{padding:0}.page{margin:0;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}}</style></head><body>' +
+    pages.map(p => p.outerHTML).join("") +
+    '<script>window.addEventListener("load",function(){var go=function(){setTimeout(function(){window.print()},300)};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go()})<\/script></body></html>';
+}
+function printFallback(idx) {
+  let d = $("#supd");
+  if (!d) {
+    d = document.createElement("div"); d.id = "supd";
+    d.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px";
+    d.innerHTML = '<div style="background:#fff;color:var(--ink);border-radius:14px;padding:20px;max-width:430px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:8px">' +
+      '<h3 style="margin:0">Drucken</h3><p style="margin:0 0 6px;font-size:14px;color:var(--mute)">Hier im Fenster kann der Browser nicht direkt drucken. Öffne die Blätter separat – das Druckfenster erscheint dann automatisch (dort auch „Als PDF speichern“).</p>' +
+      '<button class="btn wide" id="sudl">Blätter herunterladen und öffnen</button><button class="btn wide" id="sutab">In neuem Tab öffnen</button><button class="mini" id="sux">Schließen</button>' +
+      '<p id="sumsg" style="margin:0;font-size:13px;color:var(--mute)"></p></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", e => { if (e.target === d || e.target.id === "sux") d.hidden = true; });
+    $("#sudl", d).addEventListener("click", async () => {
+      const m = $("#sumsg", d), fn = sheetName() + ".html", html = sheetHTML(d._idx), ok = "Die Datei ist in deinen Downloads. Öffne sie – das Druckfenster erscheint von selbst.";
+      let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null } catch (e) {}
+      if (dl) { try { await dl.save({ filename: fn, data: html }); m.textContent = ok } catch (e) { m.textContent = e && e.code === "declined" ? "Download abgebrochen." : "Download hier nicht möglich – bitte „In neuem Tab öffnen“ versuchen." } return; }
+      const u = URL.createObjectURL(new Blob([html], { type: "text/html" })), a = document.createElement("a");
+      a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); m.textContent = ok;
+    });
+    $("#sutab", d).addEventListener("click", () => {
+      const u = URL.createObjectURL(new Blob([sheetHTML(d._idx)], { type: "text/html" })); let w = null;
+      try { w = window.open(u, "_blank") } catch (e) {}
+      $("#sumsg", d).textContent = w ? "Die Blätter wurden in einem neuen Tab geöffnet." : "Neuer Tab wurde blockiert – bitte „herunterladen“ verwenden.";
+    });
+  }
+  d._idx = idx || null; $("#sumsg", d).textContent = ""; d.hidden = false;
 }
 
 // ---------- Tafelmodus ----------
@@ -2075,7 +2124,7 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 // ---------- Start ----------
 function init() {
   $$(".nav button").forEach(b => b.onclick = () => setView(b.dataset.v));
-  $("#btn-print").onclick = () => window.print();
+  $("#btn-print").onclick = () => { if (!$("#preview .page")) { toast("Bitte zuerst Arbeitsblätter auswählen."); return; } tryPrint(() => printFallback(null)); };
   window.addEventListener("beforeprint", () => $$("#preview .page").forEach(autoFit));
   $("#btn-mix").onclick = () => { st.seed = (st.seed * 7 + 13) % 99991; save(); renderPreview(); toast("Neue Variante erstellt"); };
   $("#btn-all").onclick = () => { st.types = SHEETS.map(s => s.id); save(); renderBlatt(); };
