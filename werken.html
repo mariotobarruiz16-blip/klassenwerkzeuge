@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werken</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#dde1ea;--accent:#2f6fde;--soft:#e8f0ff;--ok:#2e9e5b;--okbg:#e4f6ea;--bad:#d9433a;--badbg:#fde8e6;--warn:#b26a00;--warnbg:#fff4e0;
+ --holz:#a0621a;--karton:#7a5c3e;--strom:#2f6fde}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--accent:#6c9bff;--soft:#222c44;--okbg:#17301f;--badbg:#3a1c1a;--warn:#f0b35a;--warnbg:#33270f;--holz:#e0a45a;--karton:#c9a982;--strom:#6c9bff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--mute);margin:0 0 14px}
+.hd{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:17px;margin:0 0 10px}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:15px;cursor:pointer;font-weight:600}
+.mini b{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff;margin-left:4px;text-align:center}
+.btn{border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;padding:10px 18px;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--accent)}
+.btn.on{background:var(--ok);color:#fff}
+/* Steuerung */
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.ctl label{font-weight:600}
+.num{display:inline-flex;align-items:center;gap:6px}
+.num button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer}
+.num input{width:64px;height:40px;text-align:center;font-size:20px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;padding:0 8px}
+.chk{display:inline-flex;gap:8px;align-items:center;font-weight:500!important}
+.chk input{width:20px;height:20px}
+/* Filter */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
+.chips input:checked+span{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.chips input:focus-visible+span{outline:3px solid var(--accent)}
+/* Projektkarten */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.pc{display:flex;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);font:inherit;position:relative}
+.pc:hover,.pc:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px var(--soft)}
+.pc h3{margin:0 0 4px;font-size:17px}.pc p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.pi{flex:none;width:52px;height:52px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:30px}
+.pi.big{width:72px;height:72px;font-size:42px}
+.inl{position:absolute;top:10px;right:10px;font-size:13px;color:var(--ok);font-weight:700}
+.bd{display:flex;flex-wrap:wrap;gap:6px}
+.b{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.b.holz{color:var(--holz);border-color:var(--holz)}.b.karton{color:var(--karton);border-color:var(--karton)}.b.strom{color:var(--strom);border-color:var(--strom)}
+.b.lv{color:var(--warn);border-color:var(--warn)}
+/* Detail */
+.dh{display:flex;gap:16px;align-items:flex-start;margin:8px 0 14px}
+.dh h2{margin:0 0 4px;font-size:26px}.dh p{margin:0 0 8px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.for{margin:0 0 12px;font-size:15px}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:14px}.two>.card{margin:0}
+.twob{margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td.cb{width:28px}td.cb input{width:18px;height:18px;margin:2px 0 0}
+td.q{white-space:nowrap;font-weight:800;text-align:right;width:1%;padding-right:12px;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--mute);font-size:12.5px}
+tr.done td:not(.cb){text-decoration:line-through;color:var(--mute)}
+ol.st{margin:0;padding-left:24px}ol.st li{margin:0 0 7px}
+ul{margin:0;padding-left:22px}ul li{margin:0 0 4px}
+.warn{background:var(--warnbg);border-color:var(--warn)}.warn h3{color:var(--warn)}
+.cap{color:var(--mute);font-size:14px;text-align:center;margin:8px 0 0}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.lp-list{display:flex;flex-wrap:wrap;gap:8px}
+.lp-list span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 10px;font-weight:600}
+.lp-list button{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer;padding:0 4px}
+.note{color:var(--mute);font-size:13.5px;margin:8px 0 0}
+/* Schaltplan */
+.plan{display:block;width:100%;max-width:430px;margin:0 auto}
+.plan .w{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.plan .w2{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.plan .th{stroke-width:7;stroke-linecap:butt}
+.plan .m{stroke:var(--card);stroke-width:12}
+.plan .lp{fill:var(--card);stroke:var(--ink);stroke-width:3}
+.plan .pg{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:4 3}
+.plan .dot{fill:var(--ink)}
+.plan text{fill:var(--ink);font:700 14px system-ui,sans-serif}
+.pline{display:none}
+@media(max-width:720px){.two{grid-template-columns:1fr}.dh h2{font-size:22px}.pi.big{width:56px;height:56px;font-size:32px}}
+@media print{
+ @page{size:A4;margin:13mm}
+ :root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb;--warnbg:#fff;--warn:#000}
+ body{background:#fff;font-size:12.5px}
+ .wrap{max-width:none;padding:0}
+ .noprint{display:none!important}
+ .card{border:1px solid #bbb;padding:10px;margin-bottom:8px;break-inside:avoid;border-radius:8px}
+ .two{grid-template-columns:3fr 2fr;gap:8px}
+ .pi.big{display:none}.dh{margin:0 0 6px}.dh h2{font-size:20px}
+ .pline{display:block;font-size:11px;color:#555;border-bottom:1px solid #bbb;padding-bottom:4px;margin-bottom:8px}
+ td{padding:4px}
+ td.cb input{appearance:none;-webkit-appearance:none;border:1.5px solid #000;border-radius:3px;width:13px;height:13px}
+ tr.done td:not(.cb){text-decoration:none;color:#000}
+ .plan{max-width:300px}
+}
+</style>
+<link rel="stylesheet" href="calm.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="hd noprint">
+ <h1>🔨 Werken</h1>
+ <button class="mini" id="bListe" type="button">🛒 Einkaufsliste <b id="cnt">0</b></button>
+</header>
+
+<div class="card ctl noprint">
+ <label for="n">Kinder in der Klasse</label>
+ <span class="num"><button type="button" id="nm" aria-label="weniger">−</button><input id="n" type="number" min="1" max="40" inputmode="numeric"><button type="button" id="np" aria-label="mehr">+</button></span>
+ <label class="chk"><input type="checkbox" id="res"> 10 % Reserve beim Verbrauchsmaterial</label>
+</div>
+
+<section id="v-home">
+ <p class="sub">Projekte mit Holz, Karton und Strom für die 3. Klasse. Wähle ein Projekt: Die Material- und Werkzeugliste wird für deine Klasse berechnet.</p>
+ <div class="chips" id="filt" role="radiogroup" aria-label="Bereich"></div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<section id="v-detail" hidden></section>
+<section id="v-liste" hidden></section>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fz=x=>x.toLocaleString('de-AT',{maximumFractionDigits:1});
+const K={holz:['🪵','Holz'],karton:['📦','Karton & Papier'],strom:['⚡','Strom & Elektronik']};
+
+/* Material: [Name, Menge, Einheit, pro ('k'=Kind, 'g'=Gruppe, 'c'=Klasse), Verbrauch (1) oder wiederverwendbar (0), Packungsgröße]
+   Werkzeug: [Name, 1 Stück pro X Kinder]  oder  [Name, 'K', Anzahl für die Klasse]  oder  [Name, 'G'] = 1 pro Gruppe */
+const BAT=['Flachbatterie 4,5 V',1,'Stk.','g',0], LAMP=n=>['Glühlämpchen 3,5 V (E10)',n,'Stk.','g',0], FAS=n=>['Lampenfassung E10',n,'Stk.','g',0],
+ KAB=n=>['Kabel mit Krokodilklemmen',n,'Stk.','g',0], ERS=['Ersatzlämpchen 3,5 V (E10)',4,'Stk.','c',0];
+const SAFE=['Niemals mit der Steckdose experimentieren – Lebensgefahr!','Die beiden Batteriepole nie direkt mit einem Kabel verbinden (Kurzschluss: Kabel und Batterie werden heiß).'];
+
+const P=[
+{id:'nagelbild',t:'Fadenbild auf dem Nagelbrett',k:['holz'],ic:'🧶',lv:2,d:'3 UE',g:1,
+ kurz:'Nägel nach einer Vorlage einschlagen und bunte Fäden zu einem Stern, Herz oder Buchstaben spannen.',
+ ziel:['Den Hammer sicher benutzen','Genau nach einer Vorlage arbeiten','Formen und Muster gestalten'],
+ mat:[['Holzbrett Fichte (ca. 15 × 15 × 2 cm)',1,'Stk.','k',0],['Nägel mit Kopf (ca. 1,4 × 20 mm)',22,'Stk.','k',1,500],['Wolle oder Stickgarn, bunt',3,'m','k',1],['Vorlage (Stern, Herz, Buchstabe) auf Papier',1,'Blatt','k',1],['Schleifpapier Körnung 120 (¼ Bogen)',1,'Stk.','k',1],['Malerkrepp',1,'Rolle','c',1]],
+ wz:[['Hammer (klein, ca. 200 g)',2],['Wäscheklammer zum Halten der Nägel',1],['Schleifklotz',4]],
+ st:['Kanten und Oberfläche des Bretts glatt schleifen.','Vorlage mit Malerkrepp auf das Brett kleben.','Nägel entlang der Linie einschlagen: Abstand 1–2 cm, etwa 1 cm tief, alle gleich hoch.','Papier vorsichtig abreißen.','Faden am ersten Nagel fest verknoten.','Faden rundherum oder kreuz und quer von Nagel zu Nagel spannen.','Ende verknoten und abschneiden. Mit einer zweiten Farbe weitermachen.'],
+ si:['Den Nagel mit einer Wäscheklammer halten, nicht mit den Fingern.','Zuerst leicht anklopfen, dann fester schlagen.'],
+ ti:['Gut als erstes Holzprojekt: Es wird nur gehämmert, nicht gesägt.']},
+
+{id:'insekten',t:'Insektenhotel in der Dose',k:['holz'],ic:'🐝',lv:2,d:'2–3 UE',g:1,
+ kurz:'Eine Dose mit gesägten Bambusröhrchen und einem gebohrten Holzklotz füllen: ein Zuhause für Wildbienen.',
+ ziel:['Mit Feinsäge und Gehrungslade sägen','Lebensräume von Insekten kennen','Etwas für die Natur bauen'],
+ mat:[['Konservendose (sauber, ca. 400 g, Rand ohne scharfe Kante)',1,'Stk.','k',0],['Bambus- oder Schilfröhrchen (Ø 3–9 mm)',15,'Stk.','k',1],['Hartholzklotz, z. B. Buche (passt in die Dose)',1,'Stk.','k',1],['Schnur zum Aufhängen',50,'cm','k',1],['Acrylfarbe, wetterfest',1,'Set','c',1],['Holzwolle oder Moos zum Ausstopfen',1,'Beutel','c',1]],
+ wz:[['Feinsäge (Japansäge)',4],['Gehrungslade',4],['Pinsel',1],['Schleifpapier Körnung 120',2],['Akkubohrer mit Holzbohrern 3–8 mm (nur Lehrkraft)','K',1]],
+ st:['Dose außen bemalen und trocknen lassen.','Die Lehrkraft bohrt Löcher (3–8 mm, ca. 8 cm tief) in den Holzklotz.','Röhrchen in der Gehrungslade auf Dosenlänge sägen. Ein Knoten hinten verschließt das Röhrchen.','Bohrlöcher und Schnittkanten glatt schleifen: Splitter verletzen die Bienenflügel.','Holzklotz und Röhrchen ganz dicht in die Dose stecken.','Schnur um die Dose binden.','An einem sonnigen, regengeschützten Platz Richtung Süden oder Südosten aufhängen.'],
+ si:['Den Dosenrand vorher prüfen oder mit Klebeband abkleben.','Beim Sägen das Röhrchen fest in die Gehrungslade drücken.'],
+ ti:['Passt zum Sachunterricht: „Lebenszyklen“ und „Vom Samen zur Pflanze“.','Die Öffnungen müssen glatt sein, nicht ausgefranst.']},
+
+{id:'boot',t:'Holzboot mit Segel',k:['holz'],ic:'⛵',lv:2,d:'3 UE',g:1,
+ kurz:'Aus einem Brettstück ein Boot sägen, raspeln und mit Mast und Segel ausstatten. Danach: Schwimmtest!',
+ ziel:['Anzeichnen, sägen, raspeln und schleifen','Schwimmen und Sinken erforschen'],
+ mat:[['Brettstück Fichte (ca. 15 × 6 × 2 cm)',1,'Stk.','k',0],['Rundstab Ø 6 mm (Mast)',15,'cm','k',1],['Stoff- oder Papierrest für das Segel (15 × 12 cm)',1,'Stk.','k',1],['Schleifpapier Körnung 80 und 120',2,'Stk.','k',1],['Holzleim',1,'Flasche','c',1],['Wasserfeste Farbe oder Wachsmalkreiden',1,'Set','c',1]],
+ wz:[['Feinsäge',4],['Gehrungslade oder Schraubzwinge',4],['Holzraspel oder Feile',2],['Bleistift und Lineal',1],['Akkubohrer mit 6-mm-Bohrer (nur Lehrkraft)','K',1],['Wanne mit Wasser für den Test','K',1]],
+ st:['Die Spitze (Bug) mit Bleistift und Lineal anzeichnen.','Brett einspannen und die zwei Ecken schräg absägen.','Kanten mit der Raspel runden, dann glatt schleifen.','Die Lehrkraft bohrt ein 6-mm-Loch für den Mast (ca. 1 cm tief).','Mast mit Holzleim einkleben und trocknen lassen.','Segel oben und unten lochen und auf den Mast fädeln.','Boot bemalen. Schwimmtest in der Wanne: Fährt es gerade? Kippt es?'],
+ si:['Immer vom Körper weg raspeln.','Das Werkstück beim Sägen fest einspannen.'],
+ ti:['Passt zum Sachunterricht: „Kräfte: Schwimmen, Sinken und Hebel“.']},
+
+{id:'schild',t:'Türschild aus Holz',k:['holz'],ic:'🪧',lv:1,d:'2 UE',g:1,
+ kurz:'Ein Sperrholzbrettchen schleifen, mit dem eigenen Namen bemalen und lackieren.',
+ ziel:['Mit der Holzfaser schleifen','Schrift und Bild gestalten'],
+ mat:[['Pappelsperrholz 4 mm (ca. 20 × 8 cm, 2 Löcher vorgebohrt)',1,'Stk.','k',0],['Schleifpapier Körnung 120 und 180',2,'Stk.','k',1],['Juteschnur zum Aufhängen',40,'cm','k',1],['Acrylfarbe',1,'Set','c',1],['Klarlack, wasserbasiert',1,'Dose','c',1]],
+ wz:[['Schleifklotz',2],['Pinsel (dünn und dick)',1],['Bleistift',1],['Akkubohrer zum Vorbohren (nur Lehrkraft)','K',1]],
+ st:['Brettchen mit der Faser schleifen: zuerst grob (120), dann fein (180).','Namen und Bild mit Bleistift vorzeichnen.','Mit Acrylfarbe ausmalen und trocknen lassen.','Mit Klarlack überstreichen.','Schnur durch die Löcher fädeln und verknoten.'],
+ si:['Lack nur bei offenem Fenster verwenden.'],
+ ti:['Ein ruhiger Einstieg ins Werken mit Holz, bevor gesägt wird.']},
+
+{id:'murmel',t:'Murmelbahn aus Papprollen',k:['karton'],ic:'🔵',lv:2,d:'3 UE',g:4,
+ kurz:'In der Gruppe eine Murmelbahn mit Rinnen, Kurven und Tunneln auf eine Kartonwand bauen.',
+ ziel:['Gefälle und Geschwindigkeit erforschen','Im Team planen, testen und verbessern'],
+ mat:[['Klopapierrollen',15,'Stk.','g',1],['Küchenrollen',4,'Stk.','g',1],['Große Kartonwand (z. B. aufgeschnittener Umzugskarton)',1,'Stk.','g',1],['Malerkrepp',1,'Rolle','g',1],['Murmeln',3,'Stk.','g',0],['Becher als Ziel',1,'Stk.','g',1]],
+ wz:[['Schere',1],['Filzstifte',2],['Cutter (nur Lehrkraft)','K',1]],
+ st:['Die Bahn mit Bleistift auf der Kartonwand planen: oben Start, unten Ziel.','Rollen der Länge nach halbieren: So entstehen Rinnen. Ganze Rollen werden Tunnel.','Rinnen mit leichtem Gefälle abwechselnd nach links und rechts mit Malerkrepp aufkleben.','An den Kurven einen Rand aus Karton ankleben, damit die Murmel nicht herausfällt.','Testen, beobachten, verbessern.','Zum Schluss: Bei welcher Bahn ist die Murmel am längsten unterwegs?'],
+ si:['Den Cutter benutzt nur die Lehrkraft.'],
+ ti:['Rollen 2–3 Wochen vorher sammeln (Elternbrief).']},
+
+{id:'auto',t:'Auto aus einer Schachtel',k:['karton'],ic:'🚗',lv:2,d:'2–3 UE',g:2,
+ kurz:'Aus einer kleinen Schachtel, Strohhalmen, Spießen und Flaschendeckeln ein rollendes Auto bauen.',
+ ziel:['Achse und Rad verstehen','Genau messen und kleben'],
+ mat:[['Kleine Schachtel (Tee, Zahnpasta …)',1,'Stk.','g',1],['Schaschlikspieße (Achsen)',2,'Stk.','g',1,100],['Dicke Strohhalme (Lager)',2,'Stk.','g',1],['Flaschendeckel (Räder)',4,'Stk.','g',1],['Heißklebesticks',3,'Stk.','g',1],['Bunte Papierreste',1,'Set','c',1]],
+ wz:[['Schere',1],['Lineal',2],['Nagel oder Vorstecher (Loch in die Deckel)',4],['Heißklebepistole (nur mit Lehrkraft)','K',2]],
+ st:['Die Lehrkraft sticht in die Mitte jedes Deckels ein Loch.','Zwei Strohhalme quer unter die Schachtel kleben – genau parallel.','Spieße durch die Strohhalme schieben.','Deckel auf die Spießenden stecken und festkleben.','Überstehende Spießenden abschneiden.','Auto gestalten. Test auf einer schiefen Ebene: Welches Auto rollt am weitesten?'],
+ si:['Die Spitzen der Spieße abschneiden.','Heißkleber ist sehr heiß: nur zusammen mit der Lehrkraft.'],
+ ti:['Flaschendeckel 2 Wochen vorher sammeln.']},
+
+{id:'weben',t:'Weben am Kartonrahmen',k:['karton'],ic:'🧵',lv:1,d:'3 UE',g:1,
+ kurz:'Einen Webrahmen aus Graupappe einschneiden, bespannen und ein kleines Bild weben.',
+ ziel:['Kette und Schuss kennen','Über – unter: ein Muster einhalten','Feinmotorik üben'],
+ mat:[['Graupappe 1,5 mm (ca. 15 × 20 cm)',1,'Stk.','k',0],['Wolle in verschiedenen Farben',10,'m','k',1]],
+ wz:[['Schere',1],['Lineal und Bleistift',1],['Webnadel aus Kunststoff',1]],
+ st:['Oben und unten alle 1 cm eine Markierung setzen.','An jeder Markierung 1 cm tief einschneiden.','Den Kettfaden durch die Schlitze von oben nach unten spannen, die Enden hinten festkleben.','Den Schussfaden mit der Webnadel über – unter – über – unter durchziehen.','Die nächste Reihe genau umgekehrt. Reihen nach unten schieben.','Farbe wechseln: den alten Faden hinten hängen lassen.','Fertig: Kettfäden hinten aufschneiden und paarweise verknoten.'],
+ si:[],
+ ti:['Nicht zu fest ziehen, sonst wird das Gewebe in der Mitte schmal.']},
+
+{id:'hampel',t:'Hampelmann aus Karton',k:['karton'],ic:'🤸',lv:1,d:'2 UE',g:1,
+ kurz:'Eine Figur ausschneiden, mit Musterklammern beweglich verbinden und mit einer Zugschnur zappeln lassen.',
+ ziel:['Gelenke und Drehpunkte verstehen','Genau ausschneiden'],
+ mat:[['Fotokarton A4',1,'Blatt','k',1],['Musterbeutelklammern',6,'Stk.','k',1,100],['Schnur',60,'cm','k',1],['Holzperle',1,'Stk.','k',1],['Vorlage Hampelmann',1,'Blatt','k',1]],
+ wz:[['Schere',1],['Buntstifte oder Filzstifte',1],['Lochzange',4]],
+ st:['Vorlage auf den Fotokarton übertragen und die Teile ausschneiden: Körper, 2 Arme, 2 Beine.','Die Teile bemalen.','Löcher an den Gelenkpunkten stanzen.','Arme und Beine mit Musterklammern locker am Körper befestigen.','Hinten die beiden Arme mit einer Schnur verbinden, die beiden Beine auch.','Die Zugschnur an beide Querschnüre knoten, Perle ans Ende.'],
+ si:[],
+ ti:['Musterklammern nicht zu fest schließen, sonst bewegen sich Arme und Beine nicht.']},
+
+{id:'einfach',t:'Der einfache Stromkreis',k:['strom'],ic:'💡',lv:1,d:'1 UE',g:2,plan:'einfach',
+ kurz:'Mit Batterie, Lämpchen und zwei Kabeln einen geschlossenen Stromkreis bauen.',
+ ziel:['Geschlossener und offener Stromkreis','Schaltzeichen: Batterie, Lampe, Leitung','Strom braucht einen Kreis: Hinweg und Rückweg'],
+ mat:[BAT,LAMP(1),FAS(1),KAB(2),ERS],
+ wz:[],
+ st:['Das Lämpchen in die Fassung schrauben.','Kabel 1: vom kurzen Blechstreifen der Batterie (Pluspol +) zur Fassung.','Kabel 2: von der Fassung zurück zum langen Blechstreifen (Minuspol −).','Das Lämpchen leuchtet: Der Stromkreis ist geschlossen.','Ein Kabel lösen: Das Licht geht aus. Der Stromkreis ist offen.','Den Stromkreis mit Schaltzeichen ins Heft zeichnen.'],
+ si:SAFE,
+ ti:['Zuerst frei ausprobieren lassen: „Bringt das Lämpchen zum Leuchten!“','Merkhilfe Flachbatterie: kurz = plus, lang = minus.']},
+
+{id:'schalter',t:'Stromkreis mit Schalter',k:['strom'],ic:'🔘',lv:1,d:'1–2 UE',g:2,plan:'schalter',
+ kurz:'Einen eigenen Schalter aus Büroklammer und Musterklammern bauen und in den Stromkreis einbauen.',
+ ziel:['Verstehen, wie ein Schalter funktioniert','Den Stromkreis gezielt öffnen und schließen'],
+ mat:[BAT,LAMP(1),FAS(1),KAB(3),['Musterbeutelklammern (Metall)',2,'Stk.','g',1,100],['Büroklammer (Metall, ohne Plastik)',1,'Stk.','g',1],['Kartonstück (ca. 5 × 8 cm)',1,'Stk.','g',1],ERS],
+ wz:[['Vorstecher oder spitzer Bleistift',2]],
+ st:['Zwei Löcher im Abstand von 3 cm in den Karton stechen.','Eine Musterklammer durch die Büroklammer und das erste Loch stecken, die zweite in das andere Loch. Hinten aufbiegen.','Die Büroklammer muss sich drehen lassen und die zweite Klammer berühren können.','Den Stromkreis wie beim einfachen Stromkreis bauen, aber ein Kabel unterbrechen: Die beiden Enden kommen an die zwei Musterklammern.','Büroklammer auf die zweite Klammer drehen: Licht an. Wegdrehen: Licht aus.'],
+ si:SAFE,
+ ti:['Gespräch: Wo gibt es zu Hause Schalter? Was passiert darin?']},
+
+{id:'reihe',t:'Reihenschaltung',k:['strom'],ic:'🔗',lv:2,d:'1–2 UE',g:2,plan:'reihe',
+ kurz:'Zwei Lämpchen hintereinander in einen Stromkreis bauen und beobachten, was passiert.',
+ ziel:['Eine Reihenschaltung bauen und erklären','Vermutungen aufstellen und überprüfen'],
+ mat:[BAT,LAMP(2),FAS(2),KAB(3),ERS],
+ wz:[],
+ st:['Zuerst einen einfachen Stromkreis mit einem Lämpchen bauen und sich die Helligkeit merken.','Ein zweites Lämpchen mit Fassung hintereinander einbauen: Batterie → Lampe 1 → Lampe 2 → Batterie.','Vermutung: Wie hell leuchten die Lämpchen jetzt?','Beobachten: Beide leuchten schwächer als vorher.','Ein Lämpchen herausschrauben: Auch das andere geht aus – es gibt nur einen Weg für den Strom.','Das Ergebnis zeichnen und aufschreiben.'],
+ si:SAFE,
+ ti:['Alte Lichterketten waren in Reihe geschaltet: War ein Lämpchen kaputt, blieb die ganze Kette dunkel.','Gut direkt vor der Parallelschaltung machen und vergleichen.']},
+
+{id:'parallel',t:'Parallelschaltung',k:['strom'],ic:'🔀',lv:2,d:'1–2 UE',g:2,plan:'parallel',
+ kurz:'Zwei Lämpchen nebeneinander anschließen: Jedes bekommt seinen eigenen Weg zur Batterie.',
+ ziel:['Eine Parallelschaltung bauen und erklären','Reihen- und Parallelschaltung vergleichen'],
+ mat:[BAT,LAMP(2),FAS(2),KAB(4),ERS],
+ wz:[],
+ st:['Ein Lämpchen wie beim einfachen Stromkreis anschließen.','Das zweite Lämpchen bekommt zwei eigene Kabel: direkt an dieselben Batteriepole.','Beobachten: Beide Lämpchen leuchten hell – heller als bei der Reihenschaltung.','Ein Lämpchen herausschrauben: Das andere leuchtet weiter.','Reihen- und Parallelschaltung nebeneinander zeichnen und vergleichen.'],
+ si:SAFE,
+ ti:['Im Haus sind alle Lampen parallel geschaltet – deshalb kann man jede einzeln ein- und ausschalten.','Bei der Parallelschaltung ist die Batterie schneller leer.']},
+
+{id:'pruef',t:'Leiter oder Nichtleiter? – Prüfgerät',k:['strom'],ic:'🔍',lv:1,d:'1–2 UE',g:2,plan:'pruef',
+ kurz:'Mit einem offenen Stromkreis testen, welche Dinge den Strom leiten und welche nicht.',
+ ziel:['Leiter und Nichtleiter (Isolatoren) unterscheiden','Vermuten, testen, Ergebnisse in einer Tabelle festhalten'],
+ mat:[BAT,LAMP(1),FAS(1),KAB(3),['Prüfkiste: Löffel, Schlüssel, Münze, Alufolie, Bleistift, Radiergummi, Holz, Plastik, Glas, Stoff',1,'Set','g',0],['Arbeitsblatt „Leiter oder Nichtleiter?“',1,'Blatt','k',1],ERS],
+ wz:[],
+ st:['Einen Stromkreis bauen, aber zwischen zwei Kabeln eine Lücke lassen: Die beiden freien Klemmen sind die Prüfspitzen.','Test: Prüfspitzen aneinanderhalten – das Lämpchen muss leuchten.','Vermutung in die Tabelle schreiben: Leitet der Gegenstand Strom?','Den Gegenstand zwischen die beiden Klemmen halten.','Ergebnis eintragen: leuchtet = Leiter, leuchtet nicht = Nichtleiter.','Gemeinsam ordnen: Was haben alle Leiter gemeinsam?'],
+ si:SAFE,
+ ti:['Überraschung: Die Bleistiftmine (Graphit) leitet, das Lämpchen glimmt schwach.','Metalle leiten. Holz, Plastik, Glas, Gummi und Stoff leiten nicht.']},
+
+{id:'lichtkarte',t:'Leuchtende Karte mit LED',k:['strom','karton'],ic:'✨',lv:2,d:'2 UE',g:1,plan:'led',
+ kurz:'Eine Grußkarte mit Kupferband-Leiterbahnen, einer LED und einer Knopfzelle zum Leuchten bringen.',
+ ziel:['Leiterbahnen statt Kabel','Plus und Minus bei der LED beachten','Technik und Gestalten verbinden'],
+ mat:[['Tonkarton A5',1,'Blatt','k',1],['LED 5 mm (rot oder gelb)',1,'Stk.','k',1,50],['Knopfzelle CR2032 (3 V)',1,'Stk.','k',1,10],['Kupferklebeband 5 mm',30,'cm','k',1],['Klebeband',10,'cm','k',1],['Büroklammer',1,'Stk.','k',1]],
+ wz:[['Schere',1],['Bleistift und Lineal',1],['Buntstifte oder Filzstifte',1]],
+ st:['Auf die Innenseite zwei Leiterbahnen zeichnen: von der LED zur Batterie-Stelle in der Ecke.','Kupferband auf die Linien kleben. An Ecken knicken, nicht schneiden.','Die Beinchen der LED auseinanderbiegen: Langes Bein (+) auf die Plus-Bahn, kurzes Bein (−) auf die Minus-Bahn, mit Klebeband festkleben.','Knopfzelle mit dem Minus nach unten auf das Ende der Minus-Bahn legen.','Die Plus-Bahn endet auf der Kartenecke: Ecke über die Batterie klappen und mit der Büroklammer festklemmen – die LED leuchtet.','Ein kleines Loch in die Vorderseite stechen, damit die LED durchleuchtet, und die Karte gestalten.'],
+ si:['Knopfzellen sind beim Verschlucken lebensgefährlich: einzeln austeilen, wieder einsammeln, nie offen liegen lassen.'],
+ ti:['Leuchtet die LED nicht, ist sie meistens falsch herum: Batterie umdrehen oder LED drehen.']},
+
+{id:'draht',t:'Der heiße Draht',k:['strom','holz'],ic:'〰️',lv:3,d:'3–4 UE',g:2,plan:'draht',
+ kurz:'Ein Geschicklichkeitsspiel bauen: Wer den Draht mit der Öse berührt, löst den Summer aus.',
+ ziel:['Den Stromkreis als Schalter nutzen','Draht biegen und Teile fest verbinden','Ein Spiel planen und bauen'],
+ mat:[['Holzbrett (ca. 30 × 10 × 2 cm)',1,'Stk.','g',0],['Basteldraht blank, Kupfer oder Aluminium (Ø 2 mm)',70,'cm','g',1],['Summer 3–6 V mit Anschlusskabeln',1,'Stk.','g',0],BAT,['Klingeldraht (isolierte Litze)',1,'m','g',1],['Isolierband',20,'cm','g',1],['Lüsterklemmen',2,'Stk.','g',1]],
+ wz:[['Kombizange',4],['Rundzange',4],['Abisolierzange','K',2],['Akkubohrer mit 2-mm-Bohrer (nur Lehrkraft)','K',1]],
+ st:['Die Lehrkraft bohrt an beiden Enden des Bretts ein Loch (Ø 2 mm).','50 cm Draht in Wellen und Kurven biegen – nicht zu eng.','Aus dem restlichen Draht (20 cm) einen Stab mit einer Öse (Ø ca. 1,5 cm) biegen. Den Griff mit Isolierband umwickeln.','Die Öse auf den langen Draht fädeln, dann die Drahtenden in die Löcher stecken. Am Start ein Stück mit Isolierband umwickeln: Hier darf die Öse ruhen.','Verdrahten: Pluspol → Summer (rotes Kabel) → langer Draht. Minuspol → Klingeldraht → Ösenstab. Mit Lüsterklemmen verbinden.','Spielen: Die Öse vom Start zum Ziel führen, ohne den Draht zu berühren. Berührt sie ihn, schließt sich der Stromkreis – es summt!'],
+ si:['Drahtenden können spitz sein: umbiegen oder abkleben.','Nach dem Spielen die Batterie abklemmen.'],
+ ti:['Öse und Draht sind die zwei Kontakte eines Schalters.','Gruppen können Schwierigkeitsstufen bauen: enge und weite Kurven.']},
+
+{id:'haus',t:'Beleuchtetes Kartonhaus',k:['strom','karton'],ic:'🏠',lv:3,d:'4 UE',g:4,plan:'haus',
+ kurz:'Ein Haus aus einem Schuhkarton mit zwei Zimmern bauen. Jedes Zimmer bekommt ein Licht mit eigenem Schalter.',
+ ziel:['Die Parallelschaltung anwenden','Schalter selbst bauen und einbauen','Im Team ein Modell planen'],
+ mat:[['Schuhkarton',1,'Stk.','g',1],['Kartonstück für die Zwischenwand',1,'Stk.','g',1],BAT,LAMP(2),FAS(2),['Klingeldraht (isolierte Litze)',2,'m','g',1],['Musterbeutelklammern (Metall)',4,'Stk.','g',1,100],['Büroklammer (Metall, ohne Plastik)',2,'Stk.','g',1],['Klebeband',1,'Rolle','g',1],['Tonpapier und Stoffreste zum Einrichten',1,'Set','c',1],ERS],
+ wz:[['Schere',1],['Klebstoff',2],['Abisolierzange','K',2],['Cutter (nur Lehrkraft)','K',1]],
+ st:['Den Karton hochkant stellen und eine Zwischenwand einkleben: zwei Zimmer.','Fenster und Tür vorzeichnen. Die Lehrkraft schneidet sie mit dem Cutter aus.','In jede Zimmerdecke ein Loch stechen, die Fassung von oben einsetzen und festkleben.','Für jedes Zimmer einen Schalter bauen (wie bei „Stromkreis mit Schalter“) und außen an die Wand kleben.','Parallel verdrahten: Jedes Zimmer bekommt seinen eigenen Weg von der Batterie über den Schalter zur Lampe und zurück.','Testen: Jedes Licht lässt sich allein ein- und ausschalten.','Die Zimmer einrichten und gestalten.'],
+ si:SAFE,
+ ti:['Vorher „Reihenschaltung“ und „Parallelschaltung“ machen.','Frage: Warum sind die Lampen im echten Haus parallel geschaltet?']}
+];
+
+/* ---------- Schaltpläne ---------- */
+const L=(x1,y1,x2,y2,c='w')=>`<line class="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+const W=d=>`<path class="w" d="${d}"/>`;
+const T=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const dot=(x,y)=>`<circle class="dot" cx="${x}" cy="${y}" r="4.5"/>`;
+const bat=(x,y,lb='4,5 V')=>L(x,y-9,x,y+9,'m')+L(x-18,y-7,x+18,y-7)+L(x-9,y+7,x+9,y+7,'w th')+T(x+28,y-2,'+')+T(x+28,y+18,'−')+T(x-24,y+5,lb,'end');
+const lamp=(x,y)=>`<circle class="lp" cx="${x}" cy="${y}" r="14"/>`+L(x-10,y-10,x+10,y+10,'w2')+L(x-10,y+10,x+10,y-10,'w2');
+const swH=(x,y)=>L(x-18,y,x+18,y,'m')+dot(x-18,y)+dot(x+18,y)+L(x-18,y,x+14,y-17);
+const swV=(x,y)=>L(x,y-18,x,y+18,'m')+dot(x,y-18)+dot(x,y+18)+L(x,y+18,x-17,y-14);
+const box=(x,y,t)=>`<rect class="lp" x="${x-36}" y="${y-15}" width="72" height="30" rx="6"/>`+T(x,y+5,t);
+const led=(x,y)=>`<polygon class="lp" points="${x-10},${y-12} ${x-10},${y+12} ${x+10},${y}"/>`+L(x+10,y-12,x+10,y+12)+L(x+2,y-16,x+11,y-27,'w2')+L(x+10,y-13,x+19,y-24,'w2');
+const LOOP='M70 30 H300 V160 H70 Z';
+const PLAN={
+ einfach:[W(LOOP)+bat(70,95)+lamp(185,30),'Der Strom fließt vom Pluspol durch das Lämpchen zurück zum Minuspol.'],
+ schalter:[W(LOOP)+bat(70,95)+lamp(185,30)+swH(185,160),'Schalter offen: Lampe aus. Schalter geschlossen: Lampe an.'],
+ reihe:[W(LOOP)+bat(70,95)+lamp(150,30)+lamp(235,30),'Reihenschaltung: nur ein Weg. Beide Lämpchen leuchten schwächer. Fehlt eines, gehen beide aus.'],
+ parallel:[W(LOOP+' M200 30 V160')+bat(70,95)+lamp(200,95)+lamp(300,95)+dot(200,30)+dot(200,160),'Parallelschaltung: Jedes Lämpchen hat einen eigenen Weg. Beide leuchten hell. Fehlt eines, leuchtet das andere weiter.'],
+ pruef:[W('M165 160 H70 V30 H300 V160 H205')+bat(70,95)+lamp(185,30)+`<rect class="pg" x="160" y="145" width="50" height="30" rx="5"/>`+dot(165,160)+dot(205,160)+T(185,166,'?'),'Den Gegenstand zwischen die zwei Klemmen halten. Leuchtet das Lämpchen, ist er ein Leiter.'],
+ led:[W(LOOP)+bat(70,95,'3 V')+led(185,30)+swH(185,160),'Die LED leuchtet nur in eine Richtung: langes Bein (+) zum Pluspol. Die umgeklappte Ecke ist der Schalter.'],
+ draht:[W(LOOP)+bat(70,95)+box(185,30,'Summer')+swH(185,160)+T(185,135,'Öse ↔ Draht'),'Der heiße Draht ist ein Schalter: Berührt die Öse den Draht, ist der Stromkreis geschlossen und der Summer summt.'],
+ haus:[W(LOOP+' M200 30 V160')+bat(70,95)+lamp(200,70)+lamp(300,70)+swV(200,122)+swV(300,122)+dot(200,30)+dot(200,160),'Jedes Zimmer hat eine Lampe und einen eigenen Schalter. Die Lampen sind parallel geschaltet – wie im echten Haus.']
+};
+const planSvg=k=>`<svg class="plan" viewBox="0 0 340 190" role="img" aria-label="Schaltplan">${PLAN[k][0]}</svg>`;
+
+/* ---------- Zustand ---------- */
+let S={n:20,res:true,f:'alle',list:[],gs:{}};
+try{const s=JSON.parse(localStorage.getItem('werk.state')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+S.list=S.list.filter(id=>P.some(p=>p.id===id));
+const save=()=>{try{localStorage.setItem('werk.state',JSON.stringify(S))}catch(e){}};
+const byId=id=>P.find(p=>p.id===id);
+let cur=null;
+
+const gsOf=p=>S.gs[p.id]||p.g;
+const groups=p=>Math.ceil(S.n/gsOf(p));
+function qty(m,p){const[,q,,per,v]=m;let x=per==='k'?q*S.n:per==='g'?q*groups(p):q;if(v&&S.res&&per!=='c')x=Math.ceil(x*1.1);return x}
+const PL={Rolle:'Rollen',Flasche:'Flaschen',Dose:'Dosen',Set:'Sets'};
+const fq=(x,u)=>u==='cm'&&x>=100?fz(x/100)+' m':fz(x)+' '+(x!==1&&PL[u]||u);
+const packTxt=(x,m)=>m[5]?` · ${Math.ceil(x/m[5])} Pckg. à ${m[5]}`:'';
+const perTxt=m=>m[3]==='k'?`${fz(m[1])} ${m[2]} pro Kind`:m[3]==='g'?`${fz(m[1])} ${m[2]} pro Gruppe`:'für die ganze Klasse';
+function wq(w,p){return w[1]==='K'?w[2]:w[1]==='G'?groups(p):Math.ceil(S.n/w[1])}
+const wTxt=w=>w[1]==='K'?'für die Klasse':w[1]==='G'?'1 pro Gruppe':w[1]===1?'1 pro Kind':`1 pro ${w[1]} Kinder`;
+const soz=g=>g===1?'Einzelarbeit':g===2?'Partnerarbeit':`Gruppe (${g})`;
+const stars=lv=>'★'.repeat(lv)+'☆'.repeat(3-lv);
+const badges=p=>p.k.map(k=>`<span class="b ${k}">${K[k][0]} ${K[k][1]}</span>`).join('')+`<span class="b lv" title="Schwierigkeit">${stars(p.lv)}</span><span class="b">⏱ ${p.d}</span><span class="b">👥 ${soz(p.g)}</span>`;
+
+/* ---------- Ansichten ---------- */
+function show(v){['home','detail','liste'].forEach(x=>$('#v-'+x).hidden=x!==v);window.scrollTo(0,0)}
+function syncTop(){$('#n').value=S.n;$('#res').checked=S.res;$('#cnt').textContent=S.list.length}
+
+function home(){
+  const F=[['alle','🧰','Alle'],...Object.entries(K).map(([k,v])=>[k,v[0],v[1]])];
+  $('#filt').innerHTML=F.map(([k,i,t])=>`<label><input type="radio" name="f" value="${k}" ${S.f===k?'checked':''}><span>${i} ${t}</span></label>`).join('');
+  const L=P.filter(p=>S.f==='alle'||p.k.includes(S.f));
+  $('#grid').innerHTML=L.map(p=>`<button class="pc" type="button" data-id="${p.id}"><div class="pi">${p.ic}</div><div><h3>${esc(p.t)}</h3><p>${esc(p.kurz)}</p><div class="bd">${badges(p)}</div></div>${S.list.includes(p.id)?'<span class="inl">🛒 ✓</span>':''}</button>`).join('');
+}
+
+function matRows(rows){return rows.map(r=>`<tr><td class="cb"><input type="checkbox" aria-label="erledigt"></td><td class="q">${r.q}</td><td>${esc(r.n)}<small>${esc(r.s)}</small></td></tr>`).join('')}
+
+function detail(id){
+  const p=byId(id);if(!p)return;cur=id;
+  const gs=gsOf(p),G=groups(p),inL=S.list.includes(id);
+  const mat=p.mat.map(m=>{const x=qty(m,p);return{q:fq(x,m[2]),n:m[0],s:perTxt(m)+(m[4]?'':' · wiederverwendbar')+packTxt(x,m)}});
+  const wz=p.wz.map(w=>({q:wq(w,p)+' ×',n:w[0],s:wTxt(w)}));
+  $('#v-detail').innerHTML=`
+  <div class="pline">Werken · 3. Klasse · ${esc(p.t)}</div>
+  <div class="noprint" style="margin-bottom:6px"><button class="mini" type="button" data-go="home">← Alle Projekte</button></div>
+  <div class="dh"><div class="pi big">${p.ic}</div><div><h2>${esc(p.t)}</h2><p>${esc(p.kurz)}</p><div class="bd">${badges(p)}</div></div></div>
+  <div class="card acts noprint">
+   <label for="gs" style="font-weight:600">Kinder pro Gruppe</label>
+   <select id="gs">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===gs?'selected':''}>${i}${i===p.g?' (empfohlen)':''}</option>`).join('')}</select>
+   <span style="flex:1"></span>
+   <button class="btn ${inL?'on':'sec'}" type="button" id="tgl">${inL?'✓ Auf der Einkaufsliste':'🛒 Auf die Einkaufsliste'}</button>
+   <button class="btn" type="button" data-print>🖨️ Drucken</button>
+  </div>
+  <p class="for">Für <b>${S.n} Kinder</b>${gs>1?` · <b>${G} Gruppen</b> à ${gs}`:''}${S.res?' · mit 10 % Reserve beim Verbrauchsmaterial':''}</p>
+  <div class="two twob">
+   <div class="card"><h3>🧺 Material</h3><table>${matRows(mat)}</table></div>
+   <div class="card"><h3>🔧 Werkzeug</h3>${wz.length?`<table>${matRows(wz)}</table>`:'<p class="note" style="margin:0">Kein Werkzeug nötig.</p>'}</div>
+  </div>
+  ${p.plan?`<div class="card"><h3>📐 Schaltplan</h3>${planSvg(p.plan)}<p class="cap">${esc(PLAN[p.plan][1])}</p></div>`:''}
+  <div class="card"><h3>🎯 Lernziele</h3><ul>${p.ziel.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>
+  <div class="card"><h3>🪜 Arbeitsschritte</h3><ol class="st">${p.st.map(z=>`<li>${esc(z)}</li>`).join('')}</ol></div>
+  ${p.si.length?`<div class="card warn"><h3>⚠️ Sicherheit</h3><ul>${p.si.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>`:''}
+  ${p.ti.length?`<div class="card"><h3>💡 Tipps</h3><ul>${p.ti.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>`:''}`;
+  show('detail');
+}
+
+function liste(){
+  const ps=S.list.map(byId);cur=null;
+  let html=`<div class="pline">Werken · Einkaufsliste für ${S.n} Kinder</div>
+  <div class="noprint" style="margin-bottom:6px"><button class="mini" type="button" data-go="home">← Alle Projekte</button></div>
+  <h2 style="margin:6px 0 4px">🛒 Einkaufsliste</h2>`;
+  if(!ps.length){$('#v-liste').innerHTML=html+`<div class="card empty">Noch keine Projekte auf der Liste.<br>Öffne ein Projekt und tippe auf „🛒 Auf die Einkaufsliste“.</div>`;show('liste');return}
+  const M=new Map(),Z=new Map();
+  ps.forEach(p=>{
+    p.mat.forEach(m=>{const k=m[0]+'|'+m[2],x=qty(m,p),o=M.get(k)||{n:m[0],u:m[2],v:m[4],pack:m[5],x:0,from:[]};o.x=m[4]?o.x+x:Math.max(o.x,x);o.from.push(p.t);M.set(k,o)});
+    p.wz.forEach(w=>{const x=wq(w,p),o=Z.get(w[0])||{n:w[0],x:0,from:[]};o.x=Math.max(o.x,x);o.from.push(p.t);Z.set(w[0],o)});
+  });
+  const fromTxt=a=>[...new Set(a)].join(', ');
+  const vm=[...M.values()].filter(o=>o.v),rm=[...M.values()].filter(o=>!o.v);
+  const rows=a=>matRows(a.sort((x,y)=>x.n.localeCompare(y.n,'de')).map(o=>({q:fq(o.x,o.u),n:o.n,s:fromTxt(o.from)+(o.pack?` · ${Math.ceil(o.x/o.pack)} Pckg. à ${o.pack}`:'')})));
+  html+=`<p class="for">Für <b>${S.n} Kinder</b>${S.res?' · mit 10 % Reserve beim Verbrauchsmaterial':''}</p>
+  <div class="card"><h3>Projekte</h3><div class="lp-list">${ps.map(p=>`<span>${p.ic} ${esc(p.t)} · ${groups(p)>1&&gsOf(p)>1?groups(p)+' Gruppen':S.n+' Kinder'}<button class="noprint" type="button" data-rm="${p.id}" aria-label="entfernen">×</button></span>`).join('')}</div>
+   <div class="acts noprint" style="margin-top:12px"><button class="btn" type="button" data-print>🖨️ Liste drucken</button><button class="mini" type="button" id="clr">Liste leeren</button></div></div>
+  <div class="two twob">
+   <div class="card"><h3>🧺 Verbrauchsmaterial</h3>${vm.length?`<table>${rows(vm)}</table>`:'<p class="note">–</p>'}</div>
+   <div class="card"><h3>♻️ Wiederverwendbar</h3>${rm.length?`<table>${rows(rm)}</table>`:'<p class="note">–</p>'}
+    <h3 style="margin-top:16px">🔧 Werkzeug</h3>${Z.size?`<table>${matRows([...Z.values()].sort((x,y)=>x.n.localeCompare(y.n,'de')).map(o=>({q:o.x+' ×',n:o.n,s:fromTxt(o.from)})))}</table>`:'<p class="note">–</p>'}</div>
+  </div>
+  <p class="note">Verbrauchsmaterial wird über alle Projekte addiert. Wiederverwendbares und Werkzeug werden nur einmal gezählt (die größte benötigte Menge).</p>`;
+  $('#v-liste').innerHTML=html;show('liste');
+}
+
+function rerender(){syncTop();save();if(!$('#v-detail').hidden&&cur)detail(cur);else if(!$('#v-liste').hidden)liste();else home()}
+
+/* ---------- Ereignisse ---------- */
+const setN=v=>{v=Math.round(+v);if(!(v>=1))v=1;if(v>40)v=40;S.n=v;rerender()};
+$('#nm').onclick=()=>setN(S.n-1);$('#np').onclick=()=>setN(S.n+1);
+$('#n').addEventListener('change',e=>setN(e.target.value));
+$('#res').addEventListener('change',e=>{S.res=e.target.checked;rerender()});
+$('#bListe').onclick=liste;
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.id)detail(t.dataset.id);
+  else if(t.dataset.go==='home'){home();show('home')}
+  else if('print' in t.dataset)kwPrint();
+  else if(t.dataset.rm){S.list=S.list.filter(x=>x!==t.dataset.rm);rerender()}
+  else if(t.id==='tgl'){S.list=S.list.includes(cur)?S.list.filter(x=>x!==cur):[...S.list,cur];rerender()}
+  else if(t.id==='clr'){S.list=[];rerender()}
+});
+document.addEventListener('change',e=>{
+  if(e.target.name==='f'){S.f=e.target.value;save();home()}
+  else if(e.target.id==='gs'){S.gs[cur]=+e.target.value;rerender()}
+  else if(e.target.closest('td.cb'))e.target.closest('tr').classList.toggle('done',e.target.checked);
+});
+
+syncTop();home();
+</script>
+<script src="druck.js"></script></body>
+</html>

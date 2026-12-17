@@ -96,6 +96,7 @@ i.ln{flex:1;border-bottom:1px solid #111;min-width:40px;height:1em;display:block
 @media print{body{background:#fff}.head,.tabs,#free,#read,#set,#wsctl{display:none!important}.wrap{padding:0;max-width:none}.ws{display:block}#out{overflow:visible}
 .pg{margin:0;box-shadow:none;border:0;border-radius:0;height:296.5mm;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg:last-child{break-after:auto;page-break-after:auto}}
 </style>
+<link rel="stylesheet" href="calm.css">
 </head>
 <body>
 <div class="wrap">
@@ -248,20 +249,20 @@ const curL=()=>LANG==='both'?pick(['de','en']):LANG;
 /* ---------- Uhr zeichnen ---------- */
 function clockSVG(t,o){o=o||{};const P=(r,a)=>[(200+r*Math.sin(a*Math.PI/180)).toFixed(2),(200-r*Math.cos(a*Math.PI/180)).toFixed(2)];
  const m=t%60,h=(t/60)%12,ma=m*6,ha=h*30,pr=o.print;let s=`<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" ${o.id?`id="${o.id}"`:''}>`;
- if(!pr)s+=`<defs><radialGradient id="fg${o.id||''}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3ff"/></radialGradient><linearGradient id="rg${o.id||''}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient><filter id="sh${o.id||''}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".25"/></filter></defs>`;
+ if(!pr)s+=`<defs><radialGradient id="fg${o.id||''}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#FFFEFA"/><stop offset="1" stop-color="#F1EFE6"/></radialGradient><linearGradient id="rg${o.id||''}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B6B46"/><stop offset="1" stop-color="#0F5132"/></linearGradient><filter id="sh${o.id||''}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".25"/></filter></defs>`;
  s+=`<circle cx="200" cy="200" r="190" fill="${pr?'#fff':`url(#rg${o.id||''})`}" ${pr?'stroke="#222" stroke-width="5"':''}/><circle cx="200" cy="200" r="${pr?186:176}" fill="${pr?'#fff':`url(#fg${o.id||''})`}"/>`;
  if(o.q){[[0,'#ffd8d8'],[90,'#d8f0ff'],[180,'#fff1c2'],[270,'#dcf5df']].forEach(([a,c])=>{const[x1,y1]=P(150,a),[x2,y2]=P(150,a+90);s+=`<path d="M200 200L${x1} ${y1}A150 150 0 0 1 ${x2} ${y2}Z" fill="${c}" opacity=".75"/>`})}
  if(o.sec&&m>0){const after=m<=30,a1=after?0:ma,a2=after?ma:360,large=(a2-a1)>180?1:0,[x1,y1]=P(150,a1),[x2,y2]=P(150,a2);
   s+=`<path d="M200 200L${x1} ${y1}A150 150 0 ${large} 1 ${x2} ${y2}Z" fill="${after?'#2e9e5b':'#f08c2e'}" opacity=".22"/>`;
   const la=after?ma/2:(ma+360)/2,[lx,ly]=P(100,la);s+=`<text x="${lx}" y="${ly}" font-size="22" font-weight="800" fill="${after?'#1f7a43':'#b85f0e'}" text-anchor="middle" dominant-baseline="central">${LANG==='en'?(after?'past':'to'):(after?'nach':'vor')}</text>`}
  for(let i=0;i<60;i++){const big=i%5===0,[x1,y1]=P(pr?182:172,i*6),[x2,y2]=P((pr?182:172)-(big?16:8),i*6);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${big?'#1d2433':'#8a93a6'}" stroke-width="${big?4:2}" stroke-linecap="round"/>`}
- if(o.min){for(let i=1;i<=12;i++){const[x,y]=P(pr?153:143,i*30);s+=`<text x="${x}" y="${y}" font-size="${pr?15:17}" font-weight="700" fill="#2f6fde" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif">${i*5===60?'60':i*5}</text>`}}
+ if(o.min){for(let i=1;i<=12;i++){const[x,y]=P(pr?153:143,i*30);s+=`<text x="${x}" y="${y}" font-size="${pr?15:17}" font-weight="700" fill="#1B6B46" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif">${i*5===60?'60':i*5}</text>`}}
  const nr=o.min?(pr?116:108):(pr?146:136);
  if(o.nums!==false)for(let i=1;i<=12;i++){const[x,y]=P(nr,i*30);s+=`<text x="${x}" y="${y}" font-size="${o.min?(pr?30:33):(pr?36:38)}" font-weight="800" fill="#1d2433" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif">${i}</text>`}
  if(o.h24){for(let i=1;i<=12;i++){const[x,y]=P(nr-36,i*30);s+=`<text x="${x}" y="${y}" font-size="17" font-weight="700" fill="#e5484d" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif">${i+12===24?'24':i+12}</text>`}}
  if(o.hands!==false){const sh=pr?'':`filter="url(#sh${o.id||''})"`;
-  s+=`<g class="hand" data-h="h" ${sh} transform="rotate(${ha.toFixed(2)} 200 200)"><path d="M200 214 L191 200 L196 98 Q200 84 204 98 L209 200Z" fill="#e5484d"/><circle cx="200" cy="200" r="42" fill="transparent" transform="translate(0 -60)"/></g>`;
-  s+=`<g class="hand" data-h="m" ${sh} transform="rotate(${ma} 200 200)"><path d="M200 222 L193 200 L197 52 Q200 40 203 52 L207 200Z" fill="#2f6fde"/><rect x="184" y="40" width="32" height="130" fill="transparent"/></g>`}
+  s+=`<g class="hand" data-h="h" ${sh} transform="rotate(${ha.toFixed(2)} 200 200)"><path d="M200 214 L191 200 L196 98 Q200 84 204 98 L209 200Z" fill="#B4533F"/><circle cx="200" cy="200" r="42" fill="transparent" transform="translate(0 -60)"/></g>`;
+  s+=`<g class="hand" data-h="m" ${sh} transform="rotate(${ma} 200 200)"><path d="M200 222 L193 200 L197 52 Q200 40 203 52 L207 200Z" fill="#0F5132"/><rect x="184" y="40" width="32" height="130" fill="transparent"/></g>`}
  s+=`<circle cx="200" cy="200" r="11" fill="#1d2433"/><circle cx="200" cy="200" r="4" fill="#fff"/></svg>`;return s}
 
 /* ---------- Ziehbare Uhr ---------- */
@@ -387,7 +388,7 @@ function wsBuild(){const lv=$('#wLvl').value,lg=$('#wLang').value,types=$$('#wTy
  out.insertAdjacentHTML('beforeend',html)}
 {const w=store.get('ws',null);if(w){$('#wLang').value=w.lg;$$('#wTypes input').forEach(i=>i.checked=w.types.includes(i.value));$('#wPages').value=w.pages;$('#wMin').checked=w.mr;$('#wSol').checked=w.sol}}
 $('#wsctl').addEventListener('change',wsBuild);$('#wGen').onclick=wsBuild;
-$('#wPrint').onclick=()=>{try{window.print()}catch(e){alert('Bitte Strg+P (oder Cmd+P) verwenden.')}};
+$('#wPrint').onclick=()=>{kwPrint()};
 
 /* ---------- Modi & Sprache ---------- */
 let MODE='free';
@@ -399,5 +400,5 @@ function setLang(l){LANG=l;store.set('lang',l);$$('#lang button').forEach(b=>b.c
 $$('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 setLang(LANG);setMode('free');
 </script>
-</body>
+<script src="druck.js"></script></body>
 </html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kunst</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#dde1ea;--accent:#c2417a;--soft:#fbe7f0;--ok:#2e9e5b;--okbg:#e4f6ea;--bad:#d9433a;--warn:#b26a00;--warnbg:#fff4e0;
+ --farbe:#d9433a;--wachs:#b26a00;--papier:#2f6fde;--art:#7a4fc2}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--accent:#f07aae;--soft:#3a2230;--okbg:#17301f;--warn:#f0b35a;--warnbg:#33270f;--farbe:#ff7a6e;--wachs:#f0b35a;--papier:#6c9bff;--art:#b597f0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--mute);margin:0 0 14px}
+.hd{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:17px;margin:0 0 10px}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:15px;cursor:pointer;font-weight:600}
+.mini b{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff;margin-left:4px;text-align:center}
+.btn{border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;padding:10px 18px;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--accent)}
+.btn.on{background:var(--ok);color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.ctl label{font-weight:600}
+.num{display:inline-flex;align-items:center;gap:6px}
+.num button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer}
+.num input{width:64px;height:40px;text-align:center;font-size:20px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;padding:0 8px}
+.chk{display:inline-flex;gap:8px;align-items:center;font-weight:500!important}
+.chk input{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
+.chips input:checked+span{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.chips input:focus-visible+span{outline:3px solid var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.pc{display:flex;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);font:inherit;position:relative}
+.pc:hover,.pc:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px var(--soft)}
+.pc h3{margin:0 0 4px;font-size:17px}.pc p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.pi{flex:none;width:52px;height:52px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:30px}
+.pi.big{width:72px;height:72px;font-size:42px}
+.inl{position:absolute;top:10px;right:10px;font-size:13px;color:var(--ok);font-weight:700}
+.bd{display:flex;flex-wrap:wrap;gap:6px}
+.b{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.b.farbe{color:var(--farbe);border-color:var(--farbe)}.b.wachs{color:var(--wachs);border-color:var(--wachs)}.b.papier{color:var(--papier);border-color:var(--papier)}.b.art{color:var(--art);border-color:var(--art)}
+.b.lv{color:var(--warn);border-color:var(--warn)}
+.dh{display:flex;gap:16px;align-items:flex-start;margin:8px 0 14px}
+.dh h2{margin:0 0 4px;font-size:26px}.dh p{margin:0 0 8px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.for{margin:0 0 12px;font-size:15px}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:14px}.two>.card{margin:0}
+.twob{margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td.cb{width:28px}td.cb input{width:18px;height:18px;margin:2px 0 0}
+td.q{white-space:nowrap;font-weight:800;text-align:right;width:1%;padding-right:12px;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--mute);font-size:12.5px}
+tr.done td:not(.cb){text-decoration:line-through;color:var(--mute)}
+ol.st{margin:0;padding-left:24px}ol.st li{margin:0 0 7px}
+ul{margin:0;padding-left:22px}ul li{margin:0 0 4px}
+.warn{background:var(--warnbg);border-color:var(--warn)}.warn h3{color:var(--warn)}
+.artist{border-left:5px solid var(--art)}.artist h3{color:var(--art)}.artist p{margin:0}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.lp-list{display:flex;flex-wrap:wrap;gap:8px}
+.lp-list span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 10px;font-weight:600}
+.lp-list button{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer;padding:0 4px}
+.note{color:var(--mute);font-size:13.5px;margin:8px 0 0}
+.pline{display:none}
+@media(max-width:720px){.two{grid-template-columns:1fr}.dh h2{font-size:22px}.pi.big{width:56px;height:56px;font-size:32px}}
+@media print{
+ @page{size:A4;margin:13mm}
+ :root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb;--warnbg:#fff;--warn:#000;--art:#000}
+ body{background:#fff;font-size:12.5px}
+ .wrap{max-width:none;padding:0}
+ .noprint{display:none!important}
+ .card{border:1px solid #bbb;padding:10px;margin-bottom:8px;break-inside:avoid;border-radius:8px}
+ .two{grid-template-columns:3fr 2fr;gap:8px}
+ .pi.big{display:none}.dh{margin:0 0 6px}.dh h2{font-size:20px}
+ .pline{display:block;font-size:11px;color:#555;border-bottom:1px solid #bbb;padding-bottom:4px;margin-bottom:8px}
+ td{padding:4px}
+ td.cb input{appearance:none;-webkit-appearance:none;border:1.5px solid #000;border-radius:3px;width:13px;height:13px}
+ tr.done td:not(.cb){text-decoration:none;color:#000}
+}
+</style>
+<link rel="stylesheet" href="calm.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="hd noprint">
+ <h1>🎨 Kunst</h1>
+ <button class="mini" id="bListe" type="button">🛒 Einkaufsliste <b id="cnt">0</b></button>
+</header>
+
+<div class="card ctl noprint">
+ <label for="n">Kinder in der Klasse</label>
+ <span class="num"><button type="button" id="nm" aria-label="weniger">−</button><input id="n" type="number" min="1" max="40" inputmode="numeric"><button type="button" id="np" aria-label="mehr">+</button></span>
+ <label class="chk"><input type="checkbox" id="res"> 10 % Reserve beim Verbrauchsmaterial</label>
+</div>
+
+<section id="v-home">
+ <p class="sub">Bildideen mit Temperafarben, Wachsmalkreiden, Tonpapier und Collage für die 3. Klasse – viele mit einem berühmten Künstler als Vorbild. Wähle eine Idee: Die Materialliste wird für deine Klasse berechnet.</p>
+ <div class="chips" id="filt" role="radiogroup" aria-label="Technik"></div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<section id="v-detail" hidden></section>
+<section id="v-liste" hidden></section>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fz=x=>x.toLocaleString('de-AT',{maximumFractionDigits:1});
+const K={farbe:['🎨','Tempera & Farbe'],wachs:['🖍️','Wachs- & Ölkreiden'],papier:['✂️','Tonpapier & Collage']};
+
+/* Material: [Name, Menge, Einheit, pro ('k'=Kind, 'g'=Gruppe, 'c'=Klasse, Zahl X = pro X Kinder), Verbrauch (1) oder wiederverwendbar (0), Packungsgröße]
+   Werkzeug: [Name, 1 Stück pro X Kinder]  oder  [Name, 'K', Anzahl für die Klasse]
+   ku: Künstler als Vorbild [Name, Lebensdaten, ein Satz für die Kinder] */
+const TEMP=n=>['Temperafarbe, Flasche 500 ml (Grundfarben, Weiß, Schwarz)',n,'Set','c',1];
+const PAL=['Mischpalette oder Joghurtbecherdeckel',1,'Stk.','k',0];
+const PIN=['Borstenpinsel Gr. 8 und Haarpinsel Gr. 4',1],WAS=['Wasserbecher',1],UNT=['Malunterlage oder Zeitung',1],KIT=['Malkittel oder altes T-Shirt (von zu Hause)',1];
+const ZP3=['Zeichenpapier A3 (120 g)',1,'Blatt','k',1,100], ZP4=['Zeichenpapier A4 (120 g)',1,'Blatt','k',1,100];
+const WMK=['Wachsmalkreiden (Schülermaterial)',1,'Schachtel','k',0], OLK=['Ölkreiden, 24 Farben',1,'Schachtel',2,0];
+const TP=n=>['Tonpapier A4, bunt sortiert (130 g)',n,'Blatt','k',1,50], TKS=n=>['Tonkarton A4 schwarz (220 g)',n,'Blatt','k',1,50];
+const KLS=['Klebestift',1,'Stk.',2,1], SCH=['Schere',1];
+
+const P=[
+/* ---------- Tempera & Farbe ---------- */
+{id:'farbkreis',t:'Der Farbkreis: Farben mischen',k:['farbe'],ic:'🌈',lv:1,d:'2 UE',g:1,jz:'ganzjährig',
+ kurz:'Aus nur drei Grundfarben alle Farben des Regenbogens mischen und einen eigenen Farbkreis malen.',
+ ziel:['Grundfarben und Mischfarben kennen','Mit dem Pinsel sauber mischen','Hell und dunkel: Weiß und Schwarz dazumischen'],
+ mat:[['Temperafarbe Gelb, Magenta, Cyan (Flasche 500 ml)',1,'Set','c',1],ZP4,['Vorlage Farbkreis (12 Felder)',1,'Blatt','k',1],PAL,['Küchenrolle',2,'Rolle','c',1]],
+ wz:[PIN,WAS,UNT,KIT],
+ st:['Jedes Kind bekommt nur Gelb, Rot (Magenta) und Blau (Cyan) auf die Palette.','Die drei Grundfarben in jedes dritte Feld des Farbkreises malen.','Je zwei Grundfarben mischen: Gelb + Rot = Orange, Rot + Blau = Violett, Blau + Gelb = Grün. In die Felder dazwischen malen.','Für die restlichen Felder eine Grundfarbe mit ihrer Nachbarfarbe mischen (z. B. Gelborange).','Pinsel zwischen den Farben immer auswaschen und abtupfen.','Bonus: Eine Farbe mit Weiß aufhellen und mit Schwarz abdunkeln – eine Farbtreppe malen.'],
+ si:[],
+ ti:['Magenta und Cyan mischen sauberer als Rot und Blau.','Vorher Farben erraten lassen: „Was entsteht aus Blau und Gelb?“']},
+
+{id:'klecks',t:'Klecksmonster (Abklatsch)',k:['farbe'],ic:'👾',lv:1,d:'1–2 UE',g:1,jz:'ganzjährig',
+ kurz:'Farbkleckse auf ein gefaltetes Blatt tropfen, zusammenklappen – und im Spiegelbild ein Monster entdecken.',
+ ziel:['Symmetrie erleben','Fantasie: Formen deuten und weitermalen'],
+ mat:[TEMP(1),ZP4,['Filzstifte schwarz',1,'Stk.','k',0],['Wackelaugen',2,'Stk.','k',1,100]],
+ wz:[['Borstenpinsel oder Teelöffel',1],UNT,KIT],
+ st:['Blatt in der Mitte falten und wieder aufklappen.','Auf eine Hälfte 3–4 dicke Farbkleckse setzen, nah an der Falte.','Zuklappen und mit der Hand von der Falte nach außen streichen.','Aufklappen: Was siehst du? Trocknen lassen.','Mit Filzstift Augen, Zähne, Arme und Beine dazumalen oder Wackelaugen aufkleben.','Dem Monster einen Namen geben und einen Steckbrief schreiben.'],
+ si:[],
+ ti:['Fächerverbindend: Monster-Steckbrief in Deutsch.']},
+
+{id:'puste',t:'Pustebilder: Bäume im Wind',k:['farbe'],ic:'🌳',lv:1,d:'1–2 UE',g:1,jz:'Herbst · Frühling',
+ kurz:'Verdünnte Farbe mit dem Strohhalm über das Blatt pusten: So wachsen Äste. Danach Blätter oder Blüten tupfen.',
+ ziel:['Zufallstechnik ausprobieren','Mit dem Finger oder Wattestäbchen tupfen'],
+ mat:[TEMP(1),ZP4,['Strohhalme',1,'Stk.','k',1,100],['Wattestäbchen',10,'Stk.','k',1,200]],
+ wz:[['Pipette oder Teelöffel',2],['Becher zum Verdünnen der Farbe','K',4],UNT,KIT],
+ st:['Braune oder schwarze Farbe mit Wasser flüssig verdünnen.','Einen Klecks unten auf das Blatt setzen.','Mit dem Strohhalm die Farbe nach oben pusten – immer wieder in andere Richtungen: Äste entstehen.','Trocknen lassen.','Mit Wattestäbchen bunte Blätter (Herbst) oder rosa Blüten (Frühling) tupfen.'],
+ si:['Nur pusten, nicht saugen! Jedes Kind hat seinen eigenen Strohhalm.','Pausen machen, wenn einem schwindelig wird.'],
+ ti:['Passt zum Sachunterricht: „Vom Samen zur Pflanze“ und Jahreszeiten.']},
+
+{id:'hundertwasser',t:'Hundertwasser-Häuser',k:['farbe','art'],ic:'🏘️',lv:2,d:'3 UE',g:1,jz:'ganzjährig',
+ ku:['Friedensreich Hundertwasser','1928–2000','Ein Wiener Künstler, der keine geraden Linien mochte: Seine Häuser sind bunt, krumm, mit Zwiebeltürmen und Bäumen auf dem Dach.'],
+ kurz:'Ein buntes, krummes Haus mit Zwiebeltürmen, Spiralen und Bäumen auf dem Dach malen – ganz ohne Lineal.',
+ ziel:['Einen österreichischen Künstler kennenlernen','Leuchtende Farben nebeneinander setzen','Mit schwarzen Linien umranden'],
+ mat:[TEMP(1),ZP3,['Bilder von Hundertwasser (z. B. Hundertwasserhaus Wien)',1,'Set','c',0],['Filzstift schwarz, dick',1,'Stk.','k',0],['Goldstift oder Silberstift',1,'Stk.',2,0]],
+ wz:[PIN,WAS,UNT,KIT,['Bleistift',1]],
+ st:['Bilder von Hundertwasser anschauen: Was fällt dir auf? (keine geraden Linien, viele Farben, Bäume, Zwiebeltürme)','Mit Bleistift ein Haus mit krummen Wänden, unterschiedlichen Fenstern und Zwiebeltürmen zeichnen. Kein Lineal!','Fenster, Wände und Türme mit vielen Farben ausmalen. Nebeneinander immer andere Farben.','Auf das Dach Bäume und Wiesen malen.','Trocknen lassen, dann alles mit dickem Schwarz umranden.','Zum Schluss Spiralen und Gold-Details ergänzen.'],
+ si:[],
+ ti:['Passt zum Sachunterricht: „Österreich und seine Bundesländer“ (Wien).','Bilder als Galerie aufhängen: eine ganze Hundertwasser-Straße.']},
+
+{id:'klimt',t:'Lebensbaum nach Gustav Klimt',k:['farbe','art'],ic:'🌀',lv:2,d:'2–3 UE',g:1,jz:'ganzjährig',
+ ku:['Gustav Klimt','1862–1918','Ein Wiener Maler, der viel Gold verwendete. Sein berühmter Lebensbaum hat Äste, die sich zu Spiralen drehen.'],
+ kurz:'Einen Baum mit spiralförmigen Ästen malen und mit Gold, Mustern und kleinen Formen schmücken.',
+ ziel:['Spiralen und Muster zeichnen','Ornamente erfinden','Einen österreichischen Künstler kennenlernen'],
+ mat:[TEMP(1),ZP3,['Goldfarbe oder Goldstifte',1,'Stk.',2,1],['Filzstifte bunt',1,'Set',2,0],['Bild „Der Lebensbaum“ (Klimt)',1,'Stk.','c',0]],
+ wz:[PIN,WAS,UNT,KIT,['Bleistift',1]],
+ st:['Das Bild „Der Lebensbaum“ anschauen und die Spiralen nachfahren.','Mit Bleistift einen Stamm in der Mitte und viele Äste zeichnen, die sich zu Spiralen eindrehen.','Den Hintergrund in einer warmen Farbe (Gelb, Ocker, Orange) malen.','Stamm und Äste in Braun oder Gold nachmalen.','Trocknen lassen. Dann mit Filzstiften Muster einfügen: Kreise, Augen, Dreiecke, Punkte.','Mit Gold glänzende Akzente setzen.'],
+ si:[],
+ ti:['Spiralen vorher auf einem Schmierblatt üben.']},
+
+{id:'kartoffel',t:'Kartoffeldruck',k:['farbe'],ic:'🥔',lv:1,d:'2 UE',g:2,jz:'Herbst · Advent',
+ kurz:'Mit Stempeln aus Kartoffeln Muster drucken: Geschenkpapier, Karten oder ein Bild aus Formen.',
+ ziel:['Drucken: Stempel, Abdruck, Spiegelbild','Muster durch Wiederholung gestalten'],
+ mat:[['Große Kartoffeln',2,'Stk.','g',1],TEMP(1),['Packpapier oder Zeichenpapier A3',1,'Blatt','k',1],['Küchenrolle',2,'Rolle','c',1]],
+ wz:[['Ausstechformen (klein)',2],['Küchenmesser (nur Lehrkraft)','K',1],['Schwammtuch oder Pinsel zum Einfärben',2],UNT,KIT],
+ st:['Die Lehrkraft halbiert die Kartoffeln.','Formen mit Ausstechern eindrücken; die Lehrkraft schneidet den Rand weg, sodass die Form erhaben steht.','Schnittfläche mit Küchenrolle trocken tupfen.','Mit dem Pinsel Farbe auf den Stempel streichen (nicht zu viel).','Fest auf das Papier drücken und gerade abheben.','Muster bilden: Reihen, Farbwechsel, Drehung.'],
+ si:['Das Messer benutzt nur die Lehrkraft.'],
+ ti:['Mit Geschenkpapier aus Kartoffeldruck lassen sich Weihnachtsgeschenke einpacken.']},
+
+/* ---------- Wachs- & Ölkreiden ---------- */
+{id:'kratz',t:'Kratzbild (Wachskratztechnik)',k:['wachs'],ic:'🎆',lv:2,d:'2–3 UE',g:1,jz:'Silvester · ganzjährig',
+ kurz:'Ein Blatt bunt mit Wachs bemalen, schwarz übermalen und dann ein leuchtendes Bild herauskratzen.',
+ ziel:['Eine Schichttechnik kennenlernen','Linien und Muster kratzen','Geduld und Feinmotorik'],
+ mat:[WMK,['Zeichenkarton A5 (180 g)',1,'Blatt','k',1,100],['Temperafarbe schwarz, Flasche 500 ml',1,'Stk.','c',1],['Spülmittel (ein paar Tropfen in die Farbe)',1,'Flasche','c',1]],
+ wz:[['Holzstäbchen, Zahnstocher oder Büroklammer zum Kratzen',1],['Breiter Pinsel',1],UNT],
+ st:['Das ganze Blatt dick und fest mit hellen Wachsmalkreiden bemalen – keine weiße Stelle lassen.','Schwarze Temperafarbe mit ein paar Tropfen Spülmittel verrühren.','Das Blatt mit der schwarzen Farbe deckend überstreichen und gut trocknen lassen (am besten über Nacht).','Mit dem Holzstäbchen ein Bild herauskratzen: Feuerwerk, Nachtstadt, Tiere, Muster.','Für Flächen mit der Seite des Stäbchens schaben.'],
+ si:[],
+ ti:['Fertig gekaufter Kratzkarton spart einen Arbeitsschritt.','Je dicker die Wachsschicht, desto besser lässt sich kratzen.']},
+
+{id:'batik',t:'Unterwasserwelt (Wachs-Batik)',k:['wachs','farbe'],ic:'🐠',lv:1,d:'2 UE',g:1,jz:'Sommer · ganzjährig',
+ kurz:'Fische und Pflanzen mit Wachsmalkreiden malen und mit blauer Wasserfarbe übermalen: Das Wachs stößt das Wasser ab.',
+ ziel:['Entdecken: Wachs und Wasser mischen sich nicht','Kräftig mit Wachs malen'],
+ mat:[WMK,ZP4,['Deckfarbenkasten (Schülermaterial)',1,'Stk.','k',0]],
+ wz:[['Breiter Haarpinsel',1],WAS,UNT],
+ st:['Fische, Quallen, Seesterne und Wasserpflanzen mit Wachsmalkreiden fest aufmalen.','Auch Weiß und Gelb verwenden: Blasen, Lichtstrahlen.','Blaue und grüne Wasserfarbe mit viel Wasser über das ganze Blatt streichen.','Staunen: Die Wachsbilder bleiben sichtbar und leuchten.','Trocknen lassen.'],
+ si:[],
+ ti:['Geheimbotschaft-Spiel: mit weißer Kreide schreiben und übermalen.','Passt zu den Meerestieren im Englisch-Wortschatz („sea animals“).']},
+
+{id:'frottage',t:'Frottage: Blätter durchreiben',k:['wachs'],ic:'🍂',lv:1,d:'1–2 UE',g:1,jz:'Herbst',
+ kurz:'Blätter unter Papier legen und mit der flachen Wachskreide darüberreiben: Die Adern erscheinen wie von Zauberhand.',
+ ziel:['Oberflächen und Strukturen entdecken','Blattformen und Blattadern kennen'],
+ mat:[['Gesammelte Blätter (verschiedene Formen)',5,'Stk.','k',1],['Kopierpapier A4 (dünn)',2,'Blatt','k',1,500],WMK],
+ wz:[['Klebeband zum Fixieren',4]],
+ st:['Blätter mit der Unterseite (Adern) nach oben auf den Tisch legen.','Dünnes Papier darüberlegen und am Tisch festkleben.','Wachsmalkreide auspacken und flach über das Papier reiben.','Mehrere Blätter in verschiedenen Herbstfarben durchreiben.','Die Blattformen ausschneiden und zu einem Herbstbild oder Mobile zusammenstellen.'],
+ si:[],
+ ti:['Auch Münzen, Rinde, Schuhsohlen und Gitter ergeben schöne Strukturen.','Passt zum Sachunterricht: Pflanzen und Bäume bestimmen.']},
+
+{id:'kandinsky',t:'Kandinsky-Kreise',k:['wachs','farbe','art'],ic:'⭕',lv:1,d:'2 UE',g:1,jz:'ganzjährig',
+ ku:['Wassily Kandinsky','1866–1944','Ein Maler, der Farben wie Musik sah. Ein berühmtes Bild zeigt viele Kästchen mit bunten Kreisen ineinander.'],
+ kurz:'In jedes Kästchen Kreise ineinander malen – jede Farbe neben einer anderen. Zusammen ergibt es ein großes Kunstwerk.',
+ ziel:['Farbkontraste erleben','Kreise ineinander zeichnen','Gemeinschaftsbild gestalten'],
+ mat:[['Zeichenpapier quadratisch 15 × 15 cm',4,'Blatt','k',1],OLK,TEMP(1)],
+ wz:[PIN,WAS,UNT],
+ st:['Das Bild „Farbstudie – Quadrate mit konzentrischen Ringen“ anschauen.','In die Mitte des Quadrats einen kleinen Kreis malen.','Darum immer größere Ringe ziehen, jeder in einer anderen Farbe.','Die Ecken mit Temperafarbe ausmalen (Ölkreide stößt die Farbe ab).','Alle Quadrate der Klasse wie ein Schachbrett zu einem großen Bild zusammenkleben.'],
+ si:[],
+ ti:['Musik dazu hören: Welche Farbe passt zu welchem Klang?']},
+
+{id:'nacht',t:'Leuchtende Nacht auf schwarzem Karton',k:['wachs'],ic:'🌃',lv:1,d:'1–2 UE',g:1,jz:'Winter · Advent',
+ kurz:'Mit Ölkreiden auf schwarzem Karton malen: Häuser mit erleuchteten Fenstern, Laternen, Sterne – die Farben leuchten.',
+ ziel:['Wirkung von hellen Farben auf dunklem Grund','Mit Ölkreide verwischen und mischen'],
+ mat:[TKS(1),OLK,['Wattestäbchen zum Verwischen',5,'Stk.','k',1,200]],
+ wz:[['Feuchttücher für die Hände','K',2]],
+ st:['Eine Nachtszene überlegen: Stadt, Dorf mit Laternen, Sternenhimmel, Nordlicht.','Umrisse mit einer weißen Ölkreide vorzeichnen.','Fenster, Lichter und Sterne in Gelb, Orange und Weiß kräftig malen.','Lichtschein mit dem Finger oder Wattestäbchen verwischen.','Dunkle Flächen schwarz lassen – das macht die Lichter hell.'],
+ si:[],
+ ti:['Passt zu Laternenfest (St. Martin) und Advent.']},
+
+/* ---------- Tonpapier & Collage ---------- */
+{id:'matisse',t:'Scherenschnitt-Collage nach Matisse',k:['papier','art'],ic:'✂️',lv:1,d:'2 UE',g:1,jz:'ganzjährig',
+ ku:['Henri Matisse','1869–1954','Ein französischer Künstler. Als er alt war, „malte er mit der Schere“: Er schnitt bunte Formen frei aus und klebte sie auf.'],
+ kurz:'Freie, wellige Formen ohne Vorzeichnen aus buntem Papier schneiden und zu einem Bild zusammenstellen.',
+ ziel:['Frei mit der Schere schneiden','Formen anordnen, bevor man klebt','Positiv- und Negativformen'],
+ mat:[TP(4),['Tonkarton A3 weiß oder farbig (Grund)',1,'Blatt','k',1,25],KLS],
+ wz:[SCH],
+ st:['Bilder von Matisse anschauen (z. B. Algen, Sterne, „Die Schnecke“).','Ohne Vorzeichnen Formen frei schneiden: Blätter, Wellen, Sterne, Algen.','Auch die Reste (Negativformen) aufheben – sie sind oft schön.','Alles auf dem Grundkarton legen und verschieben, bis es gefällt.','Erst dann aufkleben.'],
+ si:['Scheren nur mit der Spitze nach unten tragen.'],
+ ti:['Mit der „Schnecke“ von Matisse lassen sich auch Farbkontraste besprechen.']},
+
+{id:'carle',t:'Collage-Tiere wie bei Eric Carle',k:['papier','farbe','art'],ic:'🐛',lv:2,d:'3–4 UE',g:1,jz:'Frühling · ganzjährig',
+ ku:['Eric Carle','1929–2021','Ein Bilderbuch-Künstler („Die kleine Raupe Nimmersatt“). Er bemalte Papier mit Mustern und schnitt daraus seine Tiere.'],
+ kurz:'Zuerst eigenes Muster-Papier bemalen, dann daraus Tiere ausschneiden und als Collage zusammenkleben.',
+ ziel:['Papier mit Mustern gestalten (Kammzüge, Tupfen, Pinselspuren)','Tiere aus einfachen Formen zusammensetzen'],
+ mat:[TEMP(1),['Zeichenpapier A3 zum Bemalen',2,'Blatt','k',1,100],['Tonkarton A3 (Grund)',1,'Blatt','k',1,25],KLS],
+ wz:[PIN,WAS,UNT,KIT,SCH,['Gabel, Kamm, Schwamm für Muster',2]],
+ st:['1. Stunde: Ganze Blätter mit einer Farbe bemalen und mit Gabel, Kamm, Schwamm oder Pinsel Muster hineinziehen. Trocknen lassen.','„Die kleine Raupe Nimmersatt“ anschauen: Woraus bestehen die Tiere?','Ein Tier aus einfachen Formen planen: Kreise, Ovale, Dreiecke.','Die Formen aus dem Musterpapier schneiden.','Auf dem Grundkarton legen, dann aufkleben. Augen und Details mit Filzstift ergänzen.'],
+ si:[],
+ ti:['Musterpapiere der ganzen Klasse in eine Kiste legen und tauschen.','Passt zum Sachunterricht: „Lebenszyklen: Schmetterling“.']},
+
+{id:'mosaik',t:'Reißbild-Mosaik',k:['papier'],ic:'🧩',lv:1,d:'2 UE',g:1,jz:'ganzjährig',
+ kurz:'Buntes Papier in kleine Stücke reißen und damit eine vorgezeichnete Form wie ein Mosaik füllen.',
+ ziel:['Reißen statt schneiden: Feinmotorik','Flächen mit Farbe füllen, Farbverläufe legen'],
+ mat:[TP(3),['Zeitschriften für bunte Schnipsel',1,'Stapel','c',1],ZP4,KLS],
+ wz:[['Kleine Schälchen für die Schnipsel',1],['Bleistift',1]],
+ st:['Ein einfaches, großes Motiv mit Bleistift vorzeichnen: Fisch, Vogel, Blume, Buchstabe.','Papier in kleine Stücke reißen und nach Farben in Schälchen sortieren.','Kleber auf eine kleine Fläche geben und die Schnipsel dicht aneinander legen.','Zuerst das Motiv füllen, dann den Hintergrund in einer anderen Farbe.','Kleine Lücken zwischen den Stücken sind erlaubt – wie bei einem echten Mosaik.'],
+ si:[],
+ ti:['Passt zum Sachunterricht: „Die Römer“ (römische Mosaike).']},
+
+{id:'mondrian',t:'Mondrian mit Papierstreifen',k:['papier','art'],ic:'🟥',lv:1,d:'1–2 UE',g:1,jz:'ganzjährig',
+ ku:['Piet Mondrian','1872–1944','Ein niederländischer Maler, der nur gerade schwarze Linien und die Farben Rot, Gelb und Blau verwendete.'],
+ kurz:'Mit schwarzen Papierstreifen ein Gitter legen und einzelne Felder rot, gelb und blau füllen.',
+ ziel:['Grundfarben und Nichtfarben (Schwarz, Weiß)','Waagrecht und senkrecht, Flächen gliedern'],
+ mat:[['Tonpapier A4 weiß (Grund)',1,'Blatt','k',1,50],['Tonpapier A4 rot, gelb, blau',1,'Blatt','k',1,50],['Tonpapier A4 schwarz (in Streifen geschnitten)',1,'Blatt','k',1,50],KLS],
+ wz:[SCH,['Lineal',1],['Papierschneidemaschine (Lehrkraft, Streifen vorschneiden)','K',1]],
+ st:['Bilder von Mondrian anschauen: Welche Farben? Welche Linien?','Rote, gelbe und blaue Rechtecke ausschneiden und auf das weiße Blatt kleben – nicht zu viele.','Schwarze Streifen waagrecht und senkrecht darüberkleben, sodass ein Gitter entsteht.','Überstehende Streifen am Rand abschneiden.','Vergleichen: Wirkt das Bild ruhig oder unruhig?'],
+ si:[],
+ ti:['Gut für Geometrie in Mathe: Rechtecke, Quadrate, parallel, senkrecht.']},
+
+{id:'popup',t:'Pop-up-Karte',k:['papier'],ic:'💌',lv:2,d:'2 UE',g:1,jz:'Muttertag · Geburtstag · Advent',
+ kurz:'Eine Karte mit zwei Einschnitten falten, sodass beim Öffnen eine Figur herausspringt.',
+ ziel:['Genau falten und schneiden','Räumliche Wirkung entdecken'],
+ mat:[['Tonkarton A4 (Außenkarte)',1,'Blatt','k',1,50],['Zeichenpapier A4 (Innenkarte)',1,'Blatt','k',1,100],TP(1),KLS],
+ wz:[SCH,['Lineal',1],['Buntstifte oder Filzstifte',1]],
+ st:['Das Innenblatt in der Mitte falten.','An der Falte zwei gleich lange Schnitte (ca. 3 cm, Abstand 3 cm) machen.','Den Streifen nach innen stülpen und falten: eine Stufe springt heraus.','Eine Figur (Herz, Geschenk, Tier) aus Tonpapier ausschneiden und vorne auf die Stufe kleben.','Innenkarte in die gefaltete Außenkarte kleben – nicht an der Stufe!','Karte gestalten und einen Gruß schreiben.'],
+ si:[],
+ ti:['Mehrere Stufen unterschiedlicher Länge ergeben eine Bühne.']},
+
+{id:'faltschnitt',t:'Faltschnitt: Schneeflocken und Girlanden',k:['papier'],ic:'❄️',lv:1,d:'1 UE',g:1,jz:'Winter',
+ kurz:'Papier mehrmals falten, Formen an den Rand schneiden, aufklappen – und eine symmetrische Schneeflocke oder Kette entsteht.',
+ ziel:['Achsensymmetrie erleben','Genau falten und schneiden'],
+ mat:[['Faltblätter oder Kopierpapier (weiß, quadratisch)',3,'Blatt','k',1,500],['Tonpapier A4 dunkelblau zum Aufkleben',1,'Blatt','k',1,50],KLS],
+ wz:[SCH,['Bleistift',1]],
+ st:['Ein Quadrat zum Dreieck falten, dann noch zweimal zum Dreieck.','Mit Bleistift Zacken, Bögen und Dreiecke an die Kanten zeichnen.','Ausschneiden – aber die Kanten nicht ganz durchschneiden.','Vorsichtig aufklappen: eine Schneeflocke!','Für eine Girlande: einen Streifen ziehharmonika-artig falten und eine Figur aufzeichnen, deren Hände die Kanten berühren.'],
+ si:[],
+ ti:['Passt zu Mathe: Symmetrie. Die Schneeflocken ans Fenster kleben.']}
+];
+
+/* ---------- Zustand ---------- */
+let S={n:20,res:true,f:'alle',list:[],gs:{}};
+try{const s=JSON.parse(localStorage.getItem('kunst.state')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+S.list=S.list.filter(id=>P.some(p=>p.id===id));
+const save=()=>{try{localStorage.setItem('kunst.state',JSON.stringify(S))}catch(e){}};
+const byId=id=>P.find(p=>p.id===id);
+let cur=null;
+
+const gsOf=p=>S.gs[p.id]||p.g;
+const groups=p=>Math.ceil(S.n/gsOf(p));
+function qty(m,p){const[,q,,per,v]=m;let x=typeof per==='number'?q*Math.ceil(S.n/per):per==='k'?q*S.n:per==='g'?q*groups(p):q;if(v&&S.res&&per!=='c')x=Math.ceil(x*1.1);return x}
+const PL={Rolle:'Rollen',Flasche:'Flaschen',Dose:'Dosen',Set:'Sets',Schachtel:'Schachteln',Stapel:'Stapel'};
+const fq=(x,u)=>u==='cm'&&x>=100?fz(x/100)+' m':fz(x)+' '+(x!==1&&PL[u]||u);
+const packTxt=(x,m)=>m[5]?` · ${Math.ceil(x/m[5])} Pckg. à ${m[5]}`:'';
+const perTxt=m=>typeof m[3]==='number'?`${fz(m[1])} ${m[2]} pro ${m[3]} Kinder`:m[3]==='k'?`${fz(m[1])} ${m[2]} pro Kind`:m[3]==='g'?`${fz(m[1])} ${m[2]} pro Gruppe`:'für die ganze Klasse';
+function wq(w,p){return w[1]==='K'?w[2]:Math.ceil(S.n/w[1])}
+const wTxt=w=>w[1]==='K'?'für die Klasse':w[1]===1?'1 pro Kind':`1 pro ${w[1]} Kinder`;
+const soz=g=>g===1?'Einzelarbeit':g===2?'Partnerarbeit':`Gruppe (${g})`;
+const stars=lv=>'★'.repeat(lv)+'☆'.repeat(3-lv);
+const badges=p=>p.k.filter(k=>K[k]).map(k=>`<span class="b ${k}">${K[k][0]} ${K[k][1]}</span>`).join('')+(p.ku?`<span class="b art">🖼️ ${esc(p.ku[0])}</span>`:'')+`<span class="b lv" title="Schwierigkeit">${stars(p.lv)}</span><span class="b">⏱ ${p.d}</span><span class="b">📅 ${p.jz}</span>`;
+
+function show(v){['home','detail','liste'].forEach(x=>$('#v-'+x).hidden=x!==v);window.scrollTo(0,0)}
+function syncTop(){$('#n').value=S.n;$('#res').checked=S.res;$('#cnt').textContent=S.list.length}
+
+function home(){
+  const F=[['alle','🧰','Alle'],...Object.entries(K).map(([k,v])=>[k,v[0],v[1]]),['art','🖼️','Nach Künstlern']];
+  $('#filt').innerHTML=F.map(([k,i,t])=>`<label><input type="radio" name="f" value="${k}" ${S.f===k?'checked':''}><span>${i} ${t}</span></label>`).join('');
+  const L=P.filter(p=>S.f==='alle'||p.k.includes(S.f));
+  $('#grid').innerHTML=L.map(p=>`<button class="pc" type="button" data-id="${p.id}"><div class="pi">${p.ic}</div><div><h3>${esc(p.t)}</h3><p>${esc(p.kurz)}</p><div class="bd">${badges(p)}</div></div>${S.list.includes(p.id)?'<span class="inl">🛒 ✓</span>':''}</button>`).join('');
+}
+
+function matRows(rows){return rows.map(r=>`<tr><td class="cb"><input type="checkbox" aria-label="erledigt"></td><td class="q">${r.q}</td><td>${esc(r.n)}<small>${esc(r.s)}</small></td></tr>`).join('')}
+
+function detail(id){
+  const p=byId(id);if(!p)return;cur=id;
+  const gs=gsOf(p),G=groups(p),inL=S.list.includes(id);
+  const mat=p.mat.map(m=>{const x=qty(m,p);return{q:fq(x,m[2]),n:m[0],s:perTxt(m)+(m[4]?'':' · wiederverwendbar')+packTxt(x,m)}});
+  const wz=p.wz.map(w=>({q:wq(w,p)+' ×',n:w[0],s:wTxt(w)}));
+  $('#v-detail').innerHTML=`
+  <div class="pline">Kunst · 3. Klasse · ${esc(p.t)}</div>
+  <div class="noprint" style="margin-bottom:6px"><button class="mini" type="button" data-go="home">← Alle Ideen</button></div>
+  <div class="dh"><div class="pi big">${p.ic}</div><div><h2>${esc(p.t)}</h2><p>${esc(p.kurz)}</p><div class="bd">${badges(p)}<span class="b">👥 ${soz(p.g)}</span></div></div></div>
+  <div class="card acts noprint">
+   <label for="gs" style="font-weight:600">Kinder pro Gruppe</label>
+   <select id="gs">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===gs?'selected':''}>${i}${i===p.g?' (empfohlen)':''}</option>`).join('')}</select>
+   <span style="flex:1"></span>
+   <button class="btn ${inL?'on':'sec'}" type="button" id="tgl">${inL?'✓ Auf der Einkaufsliste':'🛒 Auf die Einkaufsliste'}</button>
+   <button class="btn" type="button" data-print>🖨️ Drucken</button>
+  </div>
+  <p class="for">Für <b>${S.n} Kinder</b>${gs>1?` · <b>${G} Gruppen</b> à ${gs}`:''}${S.res?' · mit 10 % Reserve beim Verbrauchsmaterial':''}</p>
+  ${p.ku?`<div class="card artist"><h3>🖼️ Vorbild: ${esc(p.ku[0])} <span style="font-weight:500;color:var(--mute)">(${esc(p.ku[1])})</span></h3><p>${esc(p.ku[2])}</p></div>`:''}
+  <div class="two twob">
+   <div class="card"><h3>🧺 Material</h3><table>${matRows(mat)}</table></div>
+   <div class="card"><h3>🖌️ Werkzeug & Ausstattung</h3>${wz.length?`<table>${matRows(wz)}</table>`:'<p class="note" style="margin:0">Nichts weiter nötig.</p>'}</div>
+  </div>
+  <div class="card"><h3>🎯 Lernziele</h3><ul>${p.ziel.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>
+  <div class="card"><h3>🪜 Arbeitsschritte</h3><ol class="st">${p.st.map(z=>`<li>${esc(z)}</li>`).join('')}</ol></div>
+  ${p.si.length?`<div class="card warn"><h3>⚠️ Achtung</h3><ul>${p.si.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>`:''}
+  ${p.ti.length?`<div class="card"><h3>💡 Tipps</h3><ul>${p.ti.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>`:''}`;
+  show('detail');
+}
+
+function liste(){
+  const ps=S.list.map(byId);cur=null;
+  let html=`<div class="pline">Kunst · Einkaufsliste für ${S.n} Kinder</div>
+  <div class="noprint" style="margin-bottom:6px"><button class="mini" type="button" data-go="home">← Alle Ideen</button></div>
+  <h2 style="margin:6px 0 4px">🛒 Einkaufsliste</h2>`;
+  if(!ps.length){$('#v-liste').innerHTML=html+`<div class="card empty">Noch keine Ideen auf der Liste.<br>Öffne eine Idee und tippe auf „🛒 Auf die Einkaufsliste“.</div>`;show('liste');return}
+  const M=new Map(),Z=new Map();
+  ps.forEach(p=>{
+    p.mat.forEach(m=>{const k=m[0]+'|'+m[2],x=qty(m,p),o=M.get(k)||{n:m[0],u:m[2],v:m[4],pack:m[5],x:0,from:[]};o.x=m[4]?o.x+x:Math.max(o.x,x);o.from.push(p.t);M.set(k,o)});
+    p.wz.forEach(w=>{const x=wq(w,p),o=Z.get(w[0])||{n:w[0],x:0,from:[]};o.x=Math.max(o.x,x);o.from.push(p.t);Z.set(w[0],o)});
+  });
+  const fromTxt=a=>[...new Set(a)].join(', ');
+  const vm=[...M.values()].filter(o=>o.v),rm=[...M.values()].filter(o=>!o.v);
+  const rows=a=>matRows(a.sort((x,y)=>x.n.localeCompare(y.n,'de')).map(o=>({q:fq(o.x,o.u),n:o.n,s:fromTxt(o.from)+(o.pack?` · ${Math.ceil(o.x/o.pack)} Pckg. à ${o.pack}`:'')})));
+  html+=`<p class="for">Für <b>${S.n} Kinder</b>${S.res?' · mit 10 % Reserve beim Verbrauchsmaterial':''}</p>
+  <div class="card"><h3>Ideen</h3><div class="lp-list">${ps.map(p=>`<span>${p.ic} ${esc(p.t)}<button class="noprint" type="button" data-rm="${p.id}" aria-label="entfernen">×</button></span>`).join('')}</div>
+   <div class="acts noprint" style="margin-top:12px"><button class="btn" type="button" data-print>🖨️ Liste drucken</button><button class="mini" type="button" id="clr">Liste leeren</button></div></div>
+  <div class="two twob">
+   <div class="card"><h3>🧺 Verbrauchsmaterial</h3>${vm.length?`<table>${rows(vm)}</table>`:'<p class="note">–</p>'}</div>
+   <div class="card"><h3>♻️ Wiederverwendbar</h3>${rm.length?`<table>${rows(rm)}</table>`:'<p class="note">–</p>'}
+    <h3 style="margin-top:16px">🖌️ Werkzeug & Ausstattung</h3>${Z.size?`<table>${matRows([...Z.values()].sort((x,y)=>x.n.localeCompare(y.n,'de')).map(o=>({q:o.x+' ×',n:o.n,s:fromTxt(o.from)})))}</table>`:'<p class="note">–</p>'}</div>
+  </div>
+  <p class="note">Verbrauchsmaterial wird über alle Ideen addiert. Wiederverwendbares und Werkzeug werden nur einmal gezählt (die größte benötigte Menge). Temperafarben „für die ganze Klasse“ reichen meist für mehrere Projekte: vorher den Vorrat prüfen.</p>`;
+  $('#v-liste').innerHTML=html;show('liste');
+}
+
+function rerender(){syncTop();save();if(!$('#v-detail').hidden&&cur)detail(cur);else if(!$('#v-liste').hidden)liste();else home()}
+
+const setN=v=>{v=Math.round(+v);if(!(v>=1))v=1;if(v>40)v=40;S.n=v;rerender()};
+$('#nm').onclick=()=>setN(S.n-1);$('#np').onclick=()=>setN(S.n+1);
+$('#n').addEventListener('change',e=>setN(e.target.value));
+$('#res').addEventListener('change',e=>{S.res=e.target.checked;rerender()});
+$('#bListe').onclick=liste;
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.id)detail(t.dataset.id);
+  else if(t.dataset.go==='home'){home();show('home')}
+  else if('print' in t.dataset)kwPrint();
+  else if(t.dataset.rm){S.list=S.list.filter(x=>x!==t.dataset.rm);rerender()}
+  else if(t.id==='tgl'){S.list=S.list.includes(cur)?S.list.filter(x=>x!==cur):[...S.list,cur];rerender()}
+  else if(t.id==='clr'){S.list=[];rerender()}
+});
+document.addEventListener('change',e=>{
+  if(e.target.name==='f'){S.f=e.target.value;save();home()}
+  else if(e.target.id==='gs'){S.gs[cur]=+e.target.value;rerender()}
+  else if(e.target.closest('td.cb'))e.target.closest('tr').classList.toggle('done',e.target.checked);
+});
+
+syncTop();home();
+</script>
+<script src="druck.js"></script></body>
+</html>

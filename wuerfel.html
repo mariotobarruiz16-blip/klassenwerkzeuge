@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Würfel</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#dde1ea;--accent:#2f6fde;--soft:#e8f0ff;--gold:#f2a33a}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--accent:#6c9bff;--soft:#222c44}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:18px}
+h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--mute);margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;font-size:18px;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700;font-size:17px}
+.chips input:checked+span{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.chips input:focus-visible+span{outline:3px solid var(--accent)}
+.stage{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center;min-height:190px;padding:12px 0}
+.die{width:clamp(90px,22vw,150px);aspect-ratio:1;border-radius:22px;background:var(--card);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:clamp(46px,11vw,84px);font-weight:800;cursor:pointer;box-shadow:0 5px 0 var(--line);user-select:none;touch-action:manipulation;color:var(--ink);padding:0;font-family:inherit}
+.die:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.die.letter{color:var(--accent)}
+.die.roll{animation:wob .12s linear infinite}
+@keyframes wob{0%{transform:rotate(-6deg) translateY(-3px)}50%{transform:rotate(6deg) translateY(2px)}100%{transform:rotate(-6deg) translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.die.roll{animation:none;opacity:.6}}
+.pips{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:72%;height:72%;gap:4%}
+.pips i{border-radius:50%;background:var(--ink);visibility:hidden}
+.pips i.on{visibility:visible}
+.sum{text-align:center;font-size:24px;font-weight:700;min-height:34px}
+.sum b{color:var(--accent);font-size:34px}
+.word{text-align:center;font-size:28px;font-weight:800;letter-spacing:.2em;min-height:40px;color:var(--accent)}
+.act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.btn{border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:22px;font-weight:700;padding:14px 34px;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--accent);font-size:16px;padding:12px 18px}
+.hint{color:var(--mute);font-size:14px;text-align:center;margin-top:8px}
+.hist{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sw{text-align:center}
+.sw .t{font-size:clamp(52px,14vw,92px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1.1;margin:2px 0 8px}
+.sw .t small{font-size:.5em;color:var(--mute)}
+.sw.run .t{color:var(--accent)}
+.sw .btn{min-width:150px}
+.tabs.sm{max-width:420px;margin:0 auto 12px}.tabs.sm button{font-size:16px;padding:9px}
+.sw .pre{justify-content:center;margin-bottom:8px}.sw .cust{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
+.sw .cust input{width:70px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;text-align:center}
+.sw.done .t{color:#d33;animation:blink .5s step-end 6}
+@keyframes blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.sw.done .t{animation:none}}
+.sw .auto{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:var(--mute);font-size:14px;cursor:pointer}
+.laps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.laps span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:600;font-variant-numeric:tabular-nums}
+.hist span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:600}
+</style>
+<link rel="stylesheet" href="calm.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>🎲 Würfel</h1>
+  <p class="sub">Zahlenwürfel und Buchstabenwürfel für die Klasse. Auf einen Würfel tippen = nur diesen neu würfeln.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-z" aria-selected="true" aria-controls="panel">🔢 Zahlenwürfel</button>
+    <button role="tab" id="t-b" aria-selected="false" aria-controls="panel">🔤 Buchstabenwürfel</button>
+  </div>
+
+  <div class="card opts">
+    <div><h2>Anzahl der Würfel</h2><div class="chips" id="o-n"></div></div>
+    <div id="o-zahl"><h2>Art des Würfels</h2><div class="chips" id="o-art"></div>
+      <div class="chips" id="o-face" style="margin-top:8px"></div></div>
+    <div id="o-buch" hidden><h2>Buchstaben</h2><div class="chips" id="o-set"></div></div>
+  </div>
+
+  <div class="card" id="panel">
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="sum" id="sum"></div>
+    <div class="word" id="word"></div>
+    <div class="act">
+      <button class="btn" id="go">🎲 Würfeln</button>
+      <button class="btn sec" id="clr">Verlauf löschen</button>
+    </div>
+    <div class="hint">Tipp: Leertaste würfelt alle Würfel.</div>
+    <div class="hist" id="hist" aria-label="Letzte Würfe"></div>
+  </div>
+
+  <div class="card sw" id="sw">
+    <h2>⏱️ Zeit</h2>
+    <div class="tabs sm" role="tablist">
+      <button role="tab" id="m-up" aria-selected="true">⏱️ Stoppuhr</button>
+      <button role="tab" id="m-down" aria-selected="false">⏳ Countdown</button>
+    </div>
+    <div class="chips pre" id="swp" hidden></div>
+    <label class="cust" id="swc" hidden>oder eigene Zeit: <input type="number" id="swm" min="1" max="180" step="1" inputmode="numeric" placeholder="Min"> Min</label>
+    <div class="t" id="swt" role="timer" aria-live="off">00:00<small>.0</small></div>
+    <div class="act">
+      <button class="btn" id="sws">▶ Start</button>
+      <button class="btn sec" id="swl" disabled>🏁 Runde</button>
+      <button class="btn sec" id="swr">↺ Zurücksetzen</button>
+    </div>
+    <div class="laps" id="laps" aria-label="Rundenzeiten"></div>
+    <label class="auto"><input type="checkbox" id="swa"> Beim Würfeln die Zeit neu starten</label>
+    <div class="hint">Tipp: Taste S startet und stoppt.</div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>{const r=new Uint32Array(1);crypto.getRandomValues(r);return a+r[0]%(b-a+1)};
+const ART=[['6','W6 (1–6)'],['10','W10 (1–10)'],['12','W12 (1–12)'],['20','W20 (1–20)'],['100','W100 (1–100)']];
+const SETS={az:['A–Z','ABCDEFGHIJKLMNOPQRSTUVWXYZ'],um:['A–Z mit Ä Ö Ü','ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'],vo:['Vokale','AEIOUÄÖÜ'],ko:['Konsonanten','BCDFGHJKLMNPQRSTVWXZ']};
+const ST={mode:'z',n:2,art:'6',face:'pips',set:'az',auto:false,swm:'up',dur:120,vals:[],hist:[]};
+try{Object.assign(ST,JSON.parse(localStorage.getItem('kw_wuerfel')||'{}'),{vals:[],hist:[]})}catch(e){}
+const save=()=>{try{localStorage.setItem('kw_wuerfel',JSON.stringify({mode:ST.mode,n:ST.n,art:ST.art,face:ST.face,set:ST.set,auto:ST.auto,swm:ST.swm,dur:ST.dur}))}catch(e){}};
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const chip=(host,name,items,cur,fn)=>{$(host).innerHTML=items.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"${String(v)===String(cur)?' checked':''}><span>${l}</span></label>`).join('');
+  $(host).querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{fn(i.value);save();roll()}))};
+function opts(){
+  chip('#o-n','n',[1,2,3,4,5,6].map(x=>[x,x]),ST.n,v=>ST.n=+v);
+  chip('#o-art','art',ART,ST.art,v=>{ST.art=v;opts()});
+  chip('#o-face','face',[['pips','Augen'],['num','Zahlen']],ST.face,v=>ST.face=v);
+  chip('#o-set','set',Object.entries(SETS).map(([k,v])=>[k,v[0]]),ST.set,v=>ST.set=v);
+  $('#o-face').hidden=ST.art!=='6';
+  $('#o-zahl').hidden=ST.mode!=='z';$('#o-buch').hidden=ST.mode!=='b';
+}
+const one=()=>ST.mode==='z'?rnd(1,+ST.art):SETS[ST.set][1][rnd(0,SETS[ST.set][1].length-1)];
+function face(v){
+  if(ST.mode==='z'&&ST.art==='6'&&ST.face==='pips')return`<span class="pips" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i${PIPS[v].includes(i)?' class="on"':''}></i>`).join('')}</span>`;
+  return v;
+}
+function draw(rolling){
+  $('#stage').innerHTML=ST.vals.map((v,i)=>`<button class="die ${ST.mode==='b'?'letter':''}${rolling?' roll':''}" data-i="${i}" aria-label="Würfel ${i+1}: ${v}. Tippen zum Neuwürfeln">${face(v)}</button>`).join('');
+  $('#stage').querySelectorAll('.die').forEach(b=>b.addEventListener('click',()=>reroll(+b.dataset.i)));
+  const done=!rolling&&ST.vals.length;
+  $('#sum').innerHTML=done&&ST.mode==='z'&&ST.vals.length>1?`Summe: <b>${ST.vals.reduce((a,b)=>a+b,0)}</b>`:'';
+  $('#word').textContent=done&&ST.mode==='b'&&ST.vals.length>1?ST.vals.join(' '):'';
+}
+function pushHist(){ST.hist.unshift(ST.mode==='z'?ST.vals.join(' + ')+(ST.vals.length>1?' = '+ST.vals.reduce((a,b)=>a+b,0):''):ST.vals.join(' '));ST.hist=ST.hist.slice(0,10);$('#hist').innerHTML=ST.hist.map(h=>`<span>${h}</span>`).join('')}
+let timer=null;
+function roll(){
+  clearTimeout(timer);if(ST.auto)swRestart();
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let k=0;const spin=()=>{ST.vals=Array.from({length:ST.n},one);draw(true);if(++k<7&&!reduce)timer=setTimeout(spin,80);else{ST.vals=Array.from({length:ST.n},one);draw(false);pushHist()}};
+  spin();
+}
+function reroll(i){ST.vals[i]=one();draw(false);pushHist()}
+$('#go').addEventListener('click',()=>roll());
+$('#clr').addEventListener('click',()=>{ST.hist=[];$('#hist').innerHTML=''});
+document.addEventListener('keydown',e=>{if(e.code==='KeyS'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','BUTTON','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();swToggle()}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();roll()}});
+function setMode(m){ST.mode=m;$('#t-z').setAttribute('aria-selected',m==='z');$('#t-b').setAttribute('aria-selected',m==='b');save();opts();ST.hist=[];$('#hist').innerHTML='';roll()}
+$('#t-z').addEventListener('click',()=>setMode('z'));$('#t-b').addEventListener('click',()=>setMode('b'));
+$('#t-z').setAttribute('aria-selected',ST.mode==='z');$('#t-b').setAttribute('aria-selected',ST.mode==='b');
+/* Stoppuhr / Countdown */
+const PRE=[[30,'30 s'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[900,'15 min']];
+const SW={t0:0,acc:0,run:false,raf:0,laps:[],done:false};
+const swNow=()=>SW.acc+(SW.run?performance.now()-SW.t0:0);
+const p2=n=>String(n).padStart(2,'0');
+const fmtUp=ms=>{const d=Math.floor(ms/100)%10,s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60);return(h?h+':'+p2(m%60):p2(m))+':'+p2(s%60)+'.'+d};
+const fmtDown=ms=>{const s=Math.ceil(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60);return(h?h+':'+p2(m%60):p2(m))+':'+p2(s%60)};
+const dur=()=>ST.dur*1000;
+function beep(){try{const C=new(window.AudioContext||window.webkitAudioContext)(),t=C.currentTime;[0,.35,.7].forEach(o=>{const x=C.createOscillator(),g=C.createGain();x.type='sine';x.frequency.value=880;g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.4,t+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t+o+.3);x.connect(g);g.connect(C.destination);x.start(t+o);x.stop(t+o+.32)})}catch(e){}}
+function swShow(){const up=ST.swm==='up',el=swNow();
+  if(up){const f=fmtUp(el),i=f.lastIndexOf('.');$('#swt').innerHTML=f.slice(0,i)+'<small>'+f.slice(i)+'</small>'}
+  else $('#swt').textContent=fmtDown(Math.max(0,dur()-el));
+  const S=$('#sw');S.classList.toggle('run',SW.run);S.classList.toggle('done',SW.done);
+  $('#sws').textContent=SW.run?'⏸ Stopp':(SW.acc&&!SW.done?'▶ Weiter':'▶ Start');
+  $('#swl').hidden=!up;$('#swl').disabled=!SW.run;$('#laps').hidden=!up;
+  $('#m-up').setAttribute('aria-selected',up);$('#m-down').setAttribute('aria-selected',!up);
+  $('#swp').hidden=up;$('#swc').hidden=up}
+function swTick(){if(ST.swm==='down'&&SW.run&&swNow()>=dur()){SW.acc=dur();SW.run=false;SW.done=true;cancelAnimationFrame(SW.raf);swShow();beep();return}swShow();if(SW.run)SW.raf=requestAnimationFrame(swTick)}
+function swToggle(){if(SW.done)swReset();if(SW.run){SW.acc+=performance.now()-SW.t0;SW.run=false;cancelAnimationFrame(SW.raf)}else{SW.t0=performance.now();SW.run=true;swTick()}swShow()}
+function swReset(){SW.run=false;SW.acc=0;SW.done=false;SW.laps=[];cancelAnimationFrame(SW.raf);$('#laps').innerHTML='';swShow()}
+function swRestart(){swReset();swToggle()}
+function swLap(){if(!SW.run)return;SW.laps.push(swNow());const L=SW.laps;$('#laps').innerHTML=L.map((t,i)=>`<span>${i+1}: ${fmtUp(t)}${i?' (+'+fmtUp(t-L[i-1])+')':''}</span>`).join('')}
+function swPre(){$('#swp').innerHTML=PRE.map(([v,l])=>`<label><input type="radio" name="swp" value="${v}"${v===ST.dur?' checked':''}><span>${l}</span></label>`).join('');$('#swp').querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{ST.dur=+i.value;$('#swm').value='';save();swReset()}));$('#swm').value=PRE.some(x=>x[0]===ST.dur)?'':ST.dur/60}
+function swMode(m){ST.swm=m;save();swReset()}
+$('#m-up').addEventListener('click',()=>swMode('up'));$('#m-down').addEventListener('click',()=>swMode('down'));
+$('#swm').addEventListener('input',e=>{const m=Math.min(180,Math.floor(+e.target.value));if(m>=1){ST.dur=m*60;save();$('#swp').querySelectorAll('input').forEach(i=>i.checked=false);swReset()}});
+$('#sws').addEventListener('click',swToggle);$('#swr').addEventListener('click',swReset);$('#swl').addEventListener('click',swLap);
+$('#swa').checked=ST.auto;$('#swa').addEventListener('change',e=>{ST.auto=e.target.checked;save()});
+swPre();swShow();
+opts();ST.vals=Array.from({length:ST.n},one);draw(false);
+</script>
+</body>
+</html>

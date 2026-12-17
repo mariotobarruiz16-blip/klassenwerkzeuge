@@ -115,6 +115,7 @@ h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--mute);margin:0 0 16px}
 @page{size:A4;margin:0}
 @media print{body{background:#fff}body>.wrap>section:not(#print),.ptool{display:none!important}.wrap{padding:0;max-width:none}#sheets{overflow:visible}.sheet{margin:0;box-shadow:none;height:296.5mm;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}}
 </style>
+<link rel="stylesheet" href="calm.css">
 </head>
 <body>
 <div class="wrap">
@@ -224,7 +225,7 @@ h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--mute);margin:0 0 16px}
 </section>
 </div>
 
-<script src="vokabeln.js"></script>
+<script src="druck.js"></script><script src="vokabeln.js"></script>
 <script src="bilder.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -409,7 +410,7 @@ function pDraw(){const D=CUR.deck,lay=val('lay');S.lay=lay;saveS();
     $('#p-note').textContent=`${D.length} Karten auf ${Math.ceil(D.length/12)} Blatt (${2*Math.ceil(D.length/12)} Seiten). Beidseitig drucken, „an der langen Kante wenden“, dann entlang der Linien schneiden.`}
   $('#sheets').innerHTML=h}
 $('#p-lay').onchange=pDraw;
-$('#p-go').onclick=()=>{try{window.print()}catch(e){alert('Bitte Strg+P (oder Cmd+P) verwenden.')}};
+$('#p-go').onclick=()=>{kwPrint()};
 
 /* ----- TASTATUR ----- */
 document.addEventListener('keydown',e=>{

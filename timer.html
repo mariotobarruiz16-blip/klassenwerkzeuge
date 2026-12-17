@@ -50,7 +50,7 @@ input.label::placeholder{color:var(--mute);opacity:.55;font-weight:600}
 .amp svg{width:100%;height:100%;display:block}
 .amp .lamp{cursor:pointer}
 .vm{width:26px;background:var(--line);border-radius:99px;position:relative;overflow:hidden}
-.vm i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#2e9e5b 0%,#f2c53a 55%,#d9433a 100%);background-size:100% var(--h,100%);background-position:bottom;border-radius:99px}
+.vm i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#1B6B46 0%,#C9A24B 55%,#B4533F 100%);background-size:100% var(--h,100%);background-position:bottom;border-radius:99px}
 .vm b{position:absolute;left:-2px;right:-2px;height:3px;background:var(--ink);opacity:.7}
 .msg{font-size:clamp(26px,4.5vh,46px);font-weight:800;text-align:center;margin:10px 0 2px;min-height:1.3em}
 .stats{font-size:15px;color:var(--mute);display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -66,6 +66,7 @@ body.board .wrap{max-width:none}
 body.board .disc{width:min(70vh,100%,760px)}body.board .both .disc{width:min(62vh,100%,620px)}
 body.board .amp{height:min(68vh,700px)}body.board .both .amp{height:min(62vh,620px)}
 </style>
+<link rel="stylesheet" href="calm.css">
 </head>
 <body>
 <div class="wrap">
@@ -87,7 +88,7 @@ body.board .amp{height:min(68vh,700px)}body.board .both .amp{height:min(62vh,620
     <svg viewBox="0 0 200 200" aria-hidden="true">
      <circle cx="100" cy="100" r="96" fill="var(--face)" stroke="var(--line)" stroke-width="2"/>
      <g id="ticks"></g>
-     <path id="wedge" fill="#2e9e5b"/>
+     <path id="wedge" fill="#1B6B46"/>
      <circle cx="100" cy="100" r="9" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
     </svg>
     <div class="digits" id="dig">05:00</div>
@@ -182,13 +183,13 @@ $('#pres').innerHTML=PRE.map(s=>`<button class="mini" data-s="${s}">${pname(s)}<
 $('#snd').innerHTML=Object.entries(SND).map(([k,v])=>`<button class="mini" data-k="${k}">${v.n}</button>`).join('');
 const markSnd=()=>$$('#snd .mini').forEach(b=>b.classList.toggle('act',b.dataset.k===snd));
 $$('#snd .mini').forEach(b=>b.onclick=()=>{snd=b.dataset.k;LS.set('snd',snd);markSnd();SND[snd].p()});
-function colorFor(f,ms){return ms<=10000||f<=.1?'#d9433a':f<=.25||ms<=60000&&total>120000?'#f2a33a':'#2e9e5b'}
+function colorFor(f,ms){return ms<=10000||f<=.1?'#B4533F':f<=.25||ms<=60000&&total>120000?'#C9A24B':'#1B6B46'}
 function drawT(){
  const f=total?clamp(rem/total,0,1):0,R=74,c=colorFor(f,rem);let d='';
  if(f>=.9999)d=`M100 ${100-R}A${R} ${R} 0 1 1 99.99 ${100-R}Z`;
  else if(f>0){const a=f*2*Math.PI,x=100+R*Math.sin(a),y=100-R*Math.cos(a);d=`M100 100L100 ${100-R}A${R} ${R} 0 ${f>.5?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`}
  $('#wedge').setAttribute('d',d);$('#wedge').setAttribute('fill',c);
- $('#dig').textContent=fmt(rem);$('#dig').classList.toggle('pulse',run&&rem<=10000);$('#dig').style.color=rem<=10000&&rem>0?'#d9433a':'';
+ $('#dig').textContent=fmt(rem);$('#dig').classList.toggle('pulse',run&&rem<=10000);$('#dig').style.color=rem<=10000&&rem>0?'#B4533F':'';
  $('#tbar').style.width=(f*100)+'%';$('#tbar').style.background=c;
  $('#setv').textContent=fmt(total);
  $('#go').textContent=run?'⏸ Pause':rem<total&&rem>0?'▶ Weiter':'▶ Start';

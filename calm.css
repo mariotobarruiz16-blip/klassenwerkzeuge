@@ -1,0 +1,97 @@
+/* ===== CALM SYSTEM · Stil für alle Klassenwerkzeuge =====
+   Wird als letzte Stilquelle in jeder Seite geladen und überschreibt nur Farben, Schrift und Formen.
+   Druckblätter (.pg und Druckansicht) bleiben unverändert.
+   Palette: Forest #0F5132 · Mint #B7D9C1 · Ivory #FAF9F4 · Stone #D6D3C8 */
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap");
+
+:root:root:root{
+  color-scheme:light;
+  --forest:#0F5132;--forest2:#1B6B46;--mint:#B7D9C1;--mint2:#E3EFE6;--ivory:#FAF9F4;--stone:#D6D3C8;
+  --calm-bg:#F1EFE8;--calm-card:#F8F7F2;--calm-ink:#1E2A23;--calm-mute:#7A7F77;--calm-line:#E2DFD5;
+  --calm-shadow:0 1px 2px rgba(30,42,35,.05),0 10px 28px -12px rgba(30,42,35,.16);
+  --calm-shadow-lift:0 2px 4px rgba(30,42,35,.06),0 16px 36px -14px rgba(30,42,35,.24);
+  --calm-serif:"EB Garamond",Garamond,Georgia,"Times New Roman",serif;
+  --calm-sans:Jost,"Segoe UI",system-ui,sans-serif;
+
+  /* gemeinsame Variablen der Seiten */
+  --bg:var(--calm-bg);--card:var(--calm-card);--panel:var(--calm-card);--face:var(--ivory);
+  --ink:var(--calm-ink);--mute:var(--calm-mute);--line:var(--calm-line);
+  --accent:var(--forest);--accent-ink:#fff;--soft:var(--mint2);
+  --ok:var(--forest2);--okbg:var(--mint2);--bad:#B4533F;--badbg:#F6E4DE;--warn:#B7853A;--warnbg:#F7EEDD;--gold:#C9A24B;
+  /* Karteikarten */ --blue:#2F6B4F;--bsoft:var(--mint2);
+  /* Sachunterricht */ --red:var(--forest);--red2:var(--mint2);--blue2:var(--mint2);
+  /* Uhr: Zeiger gut unterscheidbar lassen */ --hr:#B4533F;--mn:var(--forest);
+}
+
+html,body{background:var(--calm-bg)}
+body{font-family:var(--calm-sans);color:var(--calm-ink);-webkit-font-smoothing:antialiased}
+
+/* Überschriften: Serife, ruhig */
+body :is(h1,h2,h3):not(.pg *):not(.sl *){font-family:var(--calm-serif);font-weight:600;letter-spacing:.005em;color:var(--calm-ink)}
+body h1:not(.pg *):not(.sl *){letter-spacing:.04em}
+
+/* Kopfzeile der Startseite und von Sachunterricht */
+.top,header.top{background:var(--ivory)!important;border-bottom:1px solid var(--calm-line)!important;box-shadow:0 1px 0 rgba(255,255,255,.7)}
+.top h1{font-family:var(--calm-serif)!important;font-weight:500!important;font-size:22px!important;letter-spacing:.12em!important;text-transform:uppercase}
+.top a{color:var(--forest)!important}
+.lead,.sub{font-family:var(--calm-sans);color:var(--calm-mute)!important;letter-spacing:.02em}
+
+/* Karten: weiche Flächen mit Schatten */
+:is(.card,.tool,.panel,.pc,.stat,.q,.cat):not(.pg *){border-radius:22px!important;border:1px solid rgba(15,81,50,.06)!important;background:var(--calm-card);box-shadow:var(--calm-shadow)}
+a.tool:hover,.pc:hover,.pc:focus-visible{border-color:rgba(15,81,50,.18)!important;box-shadow:var(--calm-shadow-lift)!important;transform:translateY(-1px)}
+a.tool,.pc{transition:transform .2s ease,box-shadow .2s ease}
+.tool h2,.pc h3{font-size:20px!important}
+.tool .ic{width:56px;height:56px;border-radius:50%;background:var(--mint2);display:grid;place-items:center;font-size:28px!important;box-shadow:inset 0 0 0 1px rgba(15,81,50,.08)}
+.tool .ic,.pi{filter:saturate(.7)}
+.pi{background:var(--mint2)!important;border-radius:18px!important}
+.badge,.b{border-radius:999px!important}
+
+/* Abschnittstitel in Karten: Versalien mit Sperrung wie im Vorbild */
+:is(.card,.panel) > h2:first-child,:is(.card,.panel) > h3:first-child,.panel h3,.lbl{font-family:var(--calm-sans)!important;font-weight:500!important;font-size:12.5px!important;letter-spacing:.22em!important;text-transform:uppercase;color:var(--calm-mute)!important}
+
+/* Buttons: Pillen */
+.btn:not(.pg *){border-radius:999px!important;background:var(--forest);color:#fff;font-family:var(--calm-serif)!important;font-weight:500!important;letter-spacing:.02em;box-shadow:0 8px 18px -10px rgba(15,81,50,.55);border:0}
+.btn:not(.pg *):hover{filter:none;background:var(--forest2)}
+.btn.sec,.btn.ghost,.btn.alt{background:var(--ivory)!important;color:var(--calm-ink)!important;box-shadow:var(--calm-shadow)!important;border:1px solid var(--calm-line)!important}
+.btn.on{background:var(--forest2)!important;color:#fff!important}
+.mini:not(.pg *){border-radius:999px!important;background:var(--ivory)!important;border:1px solid var(--calm-line)!important;font-family:var(--calm-sans);color:var(--calm-ink)}
+.mini:not(.pg *):hover{border-color:var(--forest)!important}
+.mini b{background:var(--forest)!important}
+
+/* Chips, Tabs, Segmente: wie die Registerkarten „Today · Week · Month“ */
+.chips span,.chip,.tab,.opt{border-radius:999px!important}
+.chips input:checked+span,.chip.on,.tab.act,.seg button.on,.nav button.on,.btabs button[aria-selected="true"]{background:var(--forest)!important;color:#fff!important;border-color:var(--forest)!important}
+.seg{border-radius:999px!important;background:var(--ivory)!important;box-shadow:inset 0 0 0 1px var(--calm-line)}
+.seg button{border-radius:999px!important}
+.btabs{background:var(--ivory)!important}
+.btabs button{border-radius:999px!important;font-family:var(--calm-serif)}
+
+/* Eingabefelder: wie das Suchfeld im Vorbild */
+:is(input[type=text],input[type=number],input:not([type]),select,textarea):not(.pg *){border-radius:16px!important;border:1px solid var(--calm-line)!important;background:var(--ivory)!important;box-shadow:inset 0 1px 2px rgba(30,42,35,.04)}
+input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:var(--forest)}
+:focus-visible{outline:2px solid var(--forest)!important;outline-offset:2px}
+
+/* Fortschritt und Balken */
+.bar{background:var(--stone)!important;border-radius:999px!important}
+.bar i{background:var(--forest)!important;border-radius:999px}
+.bar i.low{background:var(--bad)!important}
+/* Kopfzeile der Arbeitsblätter ist kein Fortschrittsbalken */
+.pg .bar{background:linear-gradient(90deg,#2f6fde,#7b57d1)!important;border-radius:10px!important}
+.pg .bar.gr{background:#555!important}
+
+/* Einmaleins / Quiz-Rückmeldung */
+.q.ok{background:var(--mint2)!important;border-color:var(--forest)!important}
+.pad button{border-radius:18px!important;background:var(--ivory)!important;box-shadow:var(--calm-shadow)}
+.pad .ok{background:var(--forest)!important;color:#fff!important}
+
+/* Werken / Kunst: Hinweis- und Künstlerkarten */
+.warn{background:#F7EEDD!important}
+.artist{border-left:5px solid var(--forest)!important}
+
+/* Druck: nichts vom Bildschirmstil übernehmen */
+@media print{
+  :root:root:root{--bg:#fff;--card:#fff;--panel:#fff;--ink:#000;--mute:#444;--line:#bbb}
+  html,body{background:#fff!important}
+  :is(.card,.tool,.panel,.pc,.stat,.q,.cat){box-shadow:none!important;border:1px solid #bbb!important;border-radius:8px!important}
+  .top h1{text-transform:none}
+}
