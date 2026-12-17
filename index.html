@@ -205,6 +205,9 @@ const ergv=(v,sub)=>{const T={e10:10,e100:100,e1000:1000,e10000:10000}[v];
   const [a,c]=tu(()=>{const a=rnd(lo,mx-10);return sub?[a,Math.floor(rnd(Math.max(1,Math.floor(a/5)),a-2)/st)*st]:[a,Math.ceil(rnd(a+2,mx)/st)*st]},w=>w[1]>0&&w[1]<=mx&&(sub?w[1]<w[0]-1:w[1]>w[0]+1));
   return sub?{q:`${fmt(a)} − ___ = ${fmt(c)}`,a:fmt(a-c)}:{q:`${fmt(a)} + ___ = ${fmt(c)}`,a:fmt(c-a)}};
 const pickv=k=>{const A=vr(k),E=A.filter(x=>x[0]==='e'),N=A.filter(x=>x[0]!=='e');if(!A.length)return null;return E.length&&(!N.length||rnd(0,N.length)===0)?pick(E):pick(N)};
+// Zehnerzahlen-Rechnen: [Nullen am 1. Faktor, Nullen am 2. Faktor] je nach Schwierigkeit
+const nullz=()=>pick(D===0?[[1,0],[0,1],[1,1]]:D===1?[[1,1],[2,0],[0,2],[2,1],[1,2]]:[[2,1],[1,2],[2,2],[3,1],[1,3]]);
+const nb=()=>{const t=pick(tb);return t>=2&&t<=9?t:rnd(2,9)};
 const tu=(g,ok)=>{let x;for(let i=0;i<80;i++){x=g();if(ok(x))return x}return x};
 
 const opm=(key,B,S,f)=>{
@@ -244,11 +247,13 @@ minus:['Minusaufgaben','Löse die Minusaufgaben.',()=>{const v=pickv('minus');if
   return{q:`${fmt(a)} − ${fmt(b)} =`,a:fmt(a-b)}}],
 mal:['Malaufgaben (Einmaleins)','Löse die Malaufgaben.',()=>{const v=pick(vr('mal'));if(!v)return null;const t=pick(tb);
   if(v==='zehn'){const x=rnd(2,99),z=pick([10,100,1000]);return{q:`${x} · ${z} =`,a:fmt(x*z)}}
+  if(v==='nullen'){const [za,zb]=nullz(),x=nb()*10**za,y=rnd(2,9)*10**zb,[p,q]=rnd(0,1)?[x,y]:[y,x];return{q:`${fmt(p)} · ${fmt(q)} =`,a:fmt(p*q)}}
   if(v==='tausch'){const m=rnd(2,10);return{q:`${t} · ${m} = ${m} · ___`,a:t}}
   if(D===2){const a=rnd(11,mx>100?99:40);return{q:`${a} · ${t} =`,a:fmt(a*t)}}
   const m=D?rnd(1,10):rnd(1,5);return rnd(0,1)?{q:`${t} · ${m} =`,a:t*m}:{q:`${m} · ${t} =`,a:t*m}}],
 geteilt:['Geteiltaufgaben','Löse die Geteiltaufgaben.',()=>{const v=pick(vr('geteilt'));if(!v)return null;const t=pick(tb);
   if(v==='zehn'){const z=pick([10,100]),x=rnd(2,99);return{q:`${fmt(x*z)} : ${z} =`,a:x}}
+  if(v==='nullen'){const [za,zb]=nullz(),d=nb()*10**zb,e=rnd(2,9)*10**za;return{q:`${fmt(d*e)} : ${fmt(d)} =`,a:fmt(e)}}
   if(v==='tausch'){const m2=tu(()=>rnd(2,10),z=>z!==t);return{q:`t${t}:${m2}:${rnd(0,999)}`,html:`<div style="line-height:1.55">${t*m2} : ${t} = ${m2}<br>${t*m2} : ${m2} = <i class="bl" style="width:40px"></i></div>`,a:t}}
   const m=D===2?rnd(11,Math.max(11,Math.floor(99/t))):D?rnd(1,10):rnd(1,5);
   if(v==='rest'){const r=rnd(1,t-1);return{q:`${t*m+r} : ${t} =`,a:`${m} Rest ${r}`}}
@@ -371,7 +376,7 @@ geld:['Geld (€)','Wandle die Geldbeträge um.',()=>conv('geld')]
 };
 const DEF=['plus','minus','mal','ordnen','len','geld'];
 const UC='ein:Groß → klein|zur:Klein → groß|mis:Gemischt → klein|mi2:Klein → gemischt|op:Mit Maßen rechnen';
-const VAR={plus:'normal:Normal|rund:Runde Zahlen|tausch:Tauschaufgaben|e10:Ergänzen auf 10|e100:Ergänzen auf 100|e1000:Ergänzen auf 1.000|e10000:Ergänzen auf 10.000|ezehn:Bis zum nächsten Zehner|ehund:Bis zum nächsten Hunderter|efrei:Auf eine beliebige Zahl ergänzen',minus:'normal:Normal|rund:Runde Zahlen|tausch:Tauschaufgaben|e10:Von 10 abziehen|e100:Von 100 abziehen|e1000:Von 1.000 abziehen|e10000:Von 10.000 abziehen|ezehn:Bis zum vorigen Zehner|ehund:Bis zum vorigen Hunderter|efrei:Bis zu einer beliebigen Zahl abziehen',mal:'normal:Einmaleins|zehn:Mal 10 / 100 / 1000|tausch:Tauschaufgaben',geteilt:'normal:Einmaleins-Umkehrung|rest:Mit Rest (Rest selbst notieren)|zehn:Durch 10 / 100|tausch:Tauschaufgaben',
+const VAR={plus:'normal:Normal|rund:Runde Zahlen|tausch:Tauschaufgaben|e10:Ergänzen auf 10|e100:Ergänzen auf 100|e1000:Ergänzen auf 1.000|e10000:Ergänzen auf 10.000|ezehn:Bis zum nächsten Zehner|ehund:Bis zum nächsten Hunderter|efrei:Auf eine beliebige Zahl ergänzen',minus:'normal:Normal|rund:Runde Zahlen|tausch:Tauschaufgaben|e10:Von 10 abziehen|e100:Von 100 abziehen|e1000:Von 1.000 abziehen|e10000:Von 10.000 abziehen|ezehn:Bis zum vorigen Zehner|ehund:Bis zum vorigen Hunderter|efrei:Bis zu einer beliebigen Zahl abziehen',mal:'normal:Einmaleins|zehn:Mal 10 / 100 / 1000|nullen:Mit Nullen (30 · 50, 400 · 70)|tausch:Tauschaufgaben',geteilt:'normal:Einmaleins-Umkehrung|rest:Mit Rest (Rest selbst notieren)|zehn:Durch 10 / 100|nullen:Mit Nullen (2.800 : 70)|tausch:Tauschaufgaben',
 schrift:'plus:Addition|minus:Subtraktion|mal:Multiplikation|geteilt:Division',vergl:'zahl:Zahlen|rech:Rechnungen',ordnen:'auf:Aufsteigend|ab:Absteigend',folge:'auf:Aufsteigend|ab:Absteigend',nachbar:'beide:Vorgänger und Nachfolger|nach:Nur Nachfolger|vor:Nur Vorgänger|zehn:Zehner-Nachbarn',dop:'dop:Doppeltes|half:Hälfte',strahl:'ablesen:Zahl ablesen|einzeichnen:Zahl einzeichnen|bruch:Brüche am Zahlenstrahl',stellen:'zer:Zahl zerlegen|bil:Zahl bilden',runden:'z:Zehner|h:Hunderter|t:Tausender',
 bruch:'teil:Ganzes teilen|gleich:Gleich große Teile?|zaehl:Teile zählen|bild:Bruch ablesen|faerb:Bruchteil färben|menge:Teil einer Menge färben|auswahl:Passendes Bild wählen',
 bruchw:'schr:Schreiben und lesen|wort:Bruchteil in Worten|zahl:Bruchteil mit Bruchzahl|ganz:Das Ganze finden|zerl:Ganze in Teile zerlegen|rest:Pizza und Reste|groesse:Halbe Stunde, Viertelliter …',bruchr:'verg:Vergleichen|ordn:Ordnen|rech:Gleichnamig rechnen|gleich:Gleichwertige Brüche',
