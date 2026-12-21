@@ -595,7 +595,8 @@ const geldBild=L=>{const W=300,P=8,G=8,rows=[];let cur=[],cw=0;
     r.forEach(i=>{const cx=x+i.w/2+rnd(-2,2),cy=y+rh/2+rnd(-3,3);out+=i.t==='n'?noteSvg(i.v,cx,cy):coinSvg(i.v,cx,cy);x+=i.w+G});y+=rh+G});
   const H=y+P-G;return sv(W,H,`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" stroke="#5aa5a0" stroke-width="2"/>${out}`)};
 const eur=c=>c%100?`${(c/100).toFixed(2).replace('.',',')} €`:`${c/100} €`;
-Object.assign(G,{geldz:['Geld zählen','Wie viel Geld ist das? Zähle Münzen und Scheine.',()=>{const v=pick(vr('geldz'));if(!v)return null;
+const GZV=['cent','muenz','schein','misch'];
+const geldItem=v=>{
   const mk=(a,n,t)=>Array.from({length:n},()=>({t,v:pick(a)})),srt=(a,sh)=>sh?a.sort(()=>Math.random()-.5):a.sort((x,y)=>y.v-x.v);
   const ALL=[1,2,5,10,20,50,100,200];let L=[],unit='€';
   if(v==='cent'){unit='Cent';const C=D===0?[5,10,20,50]:[1,2,5,10,20,50];let g=0;do{L=mk(C,rnd(D===0?3:4,D===0?5:D===1?6:8),'c')}while(D<2&&L.reduce((a,i)=>a+i.v,0)>100&&g++<40);L=srt(L,D>0)}
@@ -603,9 +604,12 @@ Object.assign(G,{geldz:['Geld zählen','Wie viel Geld ist das? Zähle Münzen un
   else if(v==='schein'){L=srt(mk(D===0?[5,10,20,50]:D===1?[5,10,20,50,100]:[5,10,20,50,100,200],rnd(D===0?3:D===1?4:5,D===0?4:D===1?5:7),'n'),D>0)}
   else{const N=srt(mk(D===0?[5,10,20]:D===1?[5,10,20,50]:[5,10,20,50,100],rnd(1,D===0?2:3),'n'),D>0),C=srt(mk(D===0?[100,200]:D===1?[10,20,50,100,200]:ALL,rnd(D===0?2:D===1?3:3,D===0?3:D===1?4:5),'c'),D>0);L=[...N,...C]}
   const tot=L.reduce((a,i)=>a+(i.t==='n'?i.v*100:i.v),0);
-  return{q:`gz${v}${L.map(i=>i.t+i.v).join('_')}`,html:`<div style="display:flex;flex-direction:column;gap:4px">${geldBild(L)}<span style="align-self:flex-end;font-weight:700">= <i class="bl" style="width:80px"></i> ${unit}</span></div>`,a:unit==='Cent'?`${tot} Cent`:eur(tot)}}]});
-VAR.geldz='cent:Münzen bis 1 € (in Cent)|muenz:Münzen (in € und Cent)|schein:Scheine (in €)|misch:Münzen und Scheine';
-const GR=[['Grundrechenarten','plus minus mal geteilt schrift schr4'],['Zahlen','ordnen vergl folge strahl nachbar stellen runden dop komma'],['Rechenrätsel','luecke wahr mauer zeichen'],['Brüche','bruch bruchw bruchr'],['Geometrie','figur symm paral schnitt koord koerper flaeche flinh umfang'],['Größen','len mass vol zeit geld geldz zspanne'],['Sachaufgaben und Daten','text diagr stat wahrsch']];
+  return{q:`gz${v}${L.map(i=>i.t+i.v).join('_')}`,html:`<div style="display:flex;flex-direction:column;gap:4px">${geldBild(L)}<span style="align-self:flex-end;font-weight:700">= <i class="bl" style="width:80px"></i> ${unit}</span></div>`,a:unit==='Cent'?`${tot} Cent`:eur(tot)}};
+/* „Geld (€)“: Umwandeln UND Münzen/Scheine zählen, alles über die Feinauswahl */
+VAR.geld=UC+'|cent:Münzen zählen: bis 1 € (in Cent)|muenz:Münzen zählen: in € und Cent|schein:Scheine zählen (in €)|misch:Münzen und Scheine zählen';
+G.geld[1]=()=>{const a=vr('geld'),z=a.filter(x=>GZV.includes(x)).length;return z&&z===a.length?'Wie viel Geld ist das? Zähle Münzen und Scheine.':z?'Wandle um oder zähle das Geld.':'Wandle die Geldbeträge um.'};
+G.geld[2]=()=>{const all=vr('geld'),v=pick(all);if(!v)return null;if(GZV.includes(v))return geldItem(v);VS.geld=[v];const r=conv('geld');VS.geld=all;return r};
+const GR=[['Grundrechenarten','plus minus mal geteilt schrift schr4'],['Zahlen','ordnen vergl folge strahl nachbar stellen runden dop komma'],['Rechenrätsel','luecke wahr mauer zeichen'],['Brüche','bruch bruchw bruchr'],['Geometrie','figur symm paral schnitt koord koerper flaeche flinh umfang'],['Größen','len mass vol zeit geld zspanne'],['Sachaufgaben und Daten','text diagr stat wahrsch']];
 const COLS={symm:4,plus:3,minus:3,mal:3,geteilt:3,schrift:3,luecke:3,vergl:3,nachbar:3,mauer:3,zeichen:3,figur:3,schr4:2};
 /*K4-START*/
 /* Neue Aufgabentypen der 4. Klasse (nur sichtbar, wenn „4. Klasse“ gewählt ist) */
@@ -694,7 +698,7 @@ Object.assign(VAR,{komma:'verg:Vergleichen und ordnen|um:Umwandeln (€, m, kg)|
 /*K4-END*/
 const CAT={};GR.forEach(([,ks],i)=>ks.split(' ').forEach(k=>CAT[k]=i));
 const CC=[['#2f6fde','#eef4ff'],['#12909b','#e9f7f8'],['#7b57d1','#f2edfc'],['#e8730c','#fff3e6'],['#2e9e5b','#e9f7ee'],['#d6457a','#fdeef4'],['#b8860b','#fff8e1']];
-const ICON={plus:'➕',minus:'➖',mal:'✖️',geteilt:'➗',schrift:'✏️',ordnen:'🔢',vergl:'⚖️',folge:'🪜',strahl:'📏',nachbar:'👋',stellen:'🏠',runden:'🎯',dop:'✌️',luecke:'❓',wahr:'✅',mauer:'🧱',zeichen:'🔣',bruch:'🍕',bruchw:'🍰',bruchr:'🍫',figur:'🔷',symm:'🦋',paral:'↔️',schnitt:'❌',koord:'📍',koerper:'🧊',flaeche:'🟦',umfang:'📐',len:'📏',mass:'⚖️',vol:'🧪',zeit:'⏰',geld:'💶',geldz:'🪙',zspanne:'⌛',text:'📖'};
+const ICON={plus:'➕',minus:'➖',mal:'✖️',geteilt:'➗',schrift:'✏️',ordnen:'🔢',vergl:'⚖️',folge:'🪜',strahl:'📏',nachbar:'👋',stellen:'🏠',runden:'🎯',dop:'✌️',luecke:'❓',wahr:'✅',mauer:'🧱',zeichen:'🔣',bruch:'🍕',bruchw:'🍰',bruchr:'🍫',figur:'🔷',symm:'🦋',paral:'↔️',schnitt:'❌',koord:'📍',koerper:'🧊',flaeche:'🟦',umfang:'📐',len:'📏',mass:'⚖️',vol:'🧪',zeit:'⏰',geld:'💶',zspanne:'⌛',text:'📖'};
 Object.assign(ICON,{komma:'🔟',flinh:'🟩',schr4:'✏️',diagr:'📊',stat:'📈',wahrsch:'🎲'}); // K4-Icons: erst nach der Definition von ICON
 /* ===== ENGLISCH ===== */
 const shf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -815,7 +819,7 @@ CC.push(['#d93b3b','#fdeeee'],['#3b4cca','#eceefc']);
 Object.assign(ICON,{ebild:'🖼️',euebers:'🔤',eluecke:'🔡',eordnen:'🔀',ezuordn:'🔗',eabc:'🔠',ekat:'🧐',erf:'✅',esuch:'🔍',etag:'📅',eplural:'👥',ebe:'🙋',ehave:'🎒',ethere:'📍',eprep:'📦',esatz:'🧩',eqa:'💬',eich:'🙂',etext:'📖',euhr:'🕒',euhrz:'⏰'});
 ['ezuordn','esatz','eqa','eich','etext'].forEach(k=>G[k][3]=1);G.esuch[3]=3;
 GR.forEach(([,ks],i)=>ks.split(' ').forEach(k=>CAT[k]=i));
-const OFF=['plus:e10','plus:e1000','plus:e10000','plus:ezehn','plus:ehund','plus:efrei','minus:e10','minus:e1000','minus:e10000','minus:ezehn','minus:ehund','minus:efrei','strahl:bruch','plus:fam','minus:fam','mal:fam','geteilt:fam'];
+const OFF=['geld:cent','geld:muenz','geld:schein','geld:misch','plus:e10','plus:e1000','plus:e10000','plus:ezehn','plus:ehund','plus:efrei','minus:e10','minus:e1000','minus:e10000','minus:ezehn','minus:ehund','minus:efrei','strahl:bruch','plus:fam','minus:fam','mal:fam','geteilt:fam'];
 const vch=(k,ids)=>(VAR[k]||'').split('|').filter(Boolean).filter(x=>!ids||ids.includes(x.split(':')[0])).map(x=>{const [i,l]=x.split(':');return`<label><input type="checkbox" name="var" value="${k}:${i}" ${OFF.includes(k+':'+i)?'':'checked'}> ${l}</label>`}).join('');
 const SG=[['Grundformen','normal rund tausch fam'],['Ergänzen','e10 e100 e1000 e10000 ezehn ehund efrei'],['Übertrag bei Grundformen (beide = gemischt nach Schwierigkeit)','uo um']];
 const SUB={plus:SG,minus:SG,schrift:[['Rechenart','plus minus mal geteilt'],['Übertrag bei Plus, Minus, Mal (beide = gemischt nach Schwierigkeit)','uo um']],bruch:[['Ganzes und Teile','teil gleich zaehl'],['Bild und Bruch','bild faerb menge auswahl']],bruchw:[['Wörter und Zahlen','schr wort zahl'],['Ganzes und Alltag','ganz zerl rest groesse']],text:[['Rechenart','plus minus mal geteilt vergl zwei'],['Größen (m, g, l, €, Zeit)','laenge gewicht hohl geld zeit'],['Geometrie (Umfang, Fläche)','umfang flaech'],['Brüche','bruch'],['Daten und Zufall (4. Klasse)','stat wahrsch'],['Denken und Lesen','raetsel knobel lang']],diagr:[['Diagrammart','saeule balken linie kreis bild'],['Aufgabe','lesen diff max']]};
@@ -838,7 +842,7 @@ const BUILT=[
  {name:'Brüche: Einstieg',topics:{bruch:['teil','gleich','zaehl','bild','faerb','menge','auswahl'],bruchw:['schr','zerl','rest','groesse']},diff:'0',pages:'1'},
  {name:'Zahlenraum erkunden',topics:{strahl:['ablesen','einzeichnen'],ordnen:null,vergl:null,folge:null,nachbar:null,stellen:null,runden:null},nivel:'2',diff:'1',pages:'1'},
  {name:'Größen umwandeln',topics:{len:null,mass:null,vol:null,zeit:null,geld:null,zspanne:null},nivel:'2',diff:'1',pages:'1'},
- {name:'Geld zählen',topics:{geldz:['cent','muenz','schein','misch']},diff:'1',pages:'1'},
+ {name:'Geld zählen',topics:{geld:['cent','muenz','schein','misch']},diff:'1',pages:'1'},
  {name:'Geometrie-Mix',topics:{figur:null,symm:null,paral:null,schnitt:null,koord:null,koerper:null,flaeche:null,umfang:null},diff:'1',pages:'1'},
  {name:'Englisch: Wortschatz',topics:{ebild:null,euebers:null,eluecke:null,eordnen:null,ezuordn:null},diff:'1',pages:'1'},
  {name:'Englisch: Rätsel',topics:{esuch:null,ekat:null,eabc:null,erf:null},diff:'1',pages:'1'},
@@ -897,7 +901,7 @@ function mkTopic(key,rows){TU=new Set();const [,t0,fn,w]=G[key],title=typeof t0=
 /* „Aufgaben mischen“: Rechen- und Umwandlungsaufgaben (selbsterklärend, ohne eigene Anleitung) in einen gemeinsamen Block mischen */
 const MIXK=['plus','minus','mal','geteilt','luecke','len','mass','vol','zeit','geld'];let MS=0;
 const hsh=s=>{let h=Math.floor(MS*2147483647)|0;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
-function mixD(d){if(SUBJ!=='ma'||!$('#mix')?.checked)return d;const M=d.filter(s=>MIXK.includes(s.key));if(M.length<2)return d;
+function mixD(d){if(SUBJ!=='ma'||!$('#mix')?.checked)return d;const M=d.filter(s=>MIXK.includes(s.key)&&!(s.key==='geld'&&vr('geld').some(x=>GZV.includes(x))));if(M.length<2)return d;
   const it=[].concat(...M.map(s=>s.items.map((x,j)=>({x,k:hsh(s.key+j+x.q)})))),srt=a=>a.sort((p,q)=>p.k-q.k).map(z=>z.x),
     m={key:M[0].key,title:'Gemischte Aufgaben: Rechne und wandle um.',cols:Math.min(...M.map(s=>s.cols||2)),items:[...srt(it.filter(z=>!z.x.wide)),...srt(it.filter(z=>z.x.wide))],mixed:1};
   const cv=M.filter(s=>['len','mass','vol','zeit','geld'].includes(s.key)).length;if(!cv)m.title='Gemischte Aufgaben: Rechne.';else if(cv===M.length)m.title='Gemischte Aufgaben: Wandle um.';
