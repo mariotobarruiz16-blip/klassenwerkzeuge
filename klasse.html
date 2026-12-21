@@ -110,10 +110,25 @@ label.sw input{width:18px;height:18px}
 .board .key{font-size:13px;color:var(--mute);font-weight:600;margin-left:4px}
 .board .pbs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .board .pb{font-size:22px;padding:10px 16px}
+/* Tafelmodus: nur Rad + Liste der Gezogenen */
+#tx{display:none}
+body.tafel #tx{display:block;position:fixed;top:10px;right:12px;z-index:45;opacity:.6}
+body.tafel #tx:hover{opacity:1}
+body.tafel .wrap{max-width:none;padding:12px 20px}
+body.tafel h1,body.tafel .sub,body.tafel #listcard,body.tafel #tabs,body.tafel #noone,body.tafel .view:not(#v-rad),
+body.tafel #spin,body.tafel #tafelbtn,body.tafel label.sw{display:none!important}
+body.tafel .wheelbox{grid-template-columns:minmax(0,1fr) minmax(220px,24vw);gap:24px;align-items:center;min-height:calc(100vh - 24px)}
+body.tafel .wheel{max-width:min(94vh,100%)}
+body.tafel .side{border:0;background:transparent;padding:0;max-height:calc(100vh - 40px);overflow:auto}
+body.tafel .side .lbl{font-size:clamp(18px,2.2vw,28px);margin-top:0}
+body.tafel .drawn{flex-direction:column;flex-wrap:nowrap;gap:8px}
+body.tafel .drawn span{font-size:clamp(18px,2.6vw,34px);padding:6px 16px;width:fit-content}
+@media(max-width:820px){body.tafel .wheelbox{grid-template-columns:1fr;min-height:0}body.tafel .wheel{max-width:100%}body.tafel .drawn{flex-direction:row;flex-wrap:wrap}}
 </style>
 <link rel="stylesheet" href="calm.css">
 </head>
 <body>
+<button class="mini" id="tx">✕ Tafelmodus beenden</button>
 <div class="wrap">
  <h1>🎡 Glücksrad & Gruppen</h1>
  <p class="sub">Die Namen bleiben nur in diesem Browser gespeichert – sie werden nirgendwohin geschickt.</p>
@@ -155,6 +170,7 @@ label.sw input{width:18px;height:18px}
    <div class="wheel"><div class="ptr"></div><canvas id="cv" width="1000" height="1000"></canvas><div class="hub" id="hub">DREH!</div></div>
    <div class="side card">
     <button class="btn" id="spin">🎡 Drehen</button>
+    <button class="btn sec" id="tafelbtn" title="Nur Rad und Liste der Gezogenen, groß für die Tafel">🖥️ Tafelmodus</button>
     <label class="sw"><input type="checkbox" id="norep" checked> Wer dran war, ist raus (bis alle dran waren)</label>
     <label class="sw"><input type="checkbox" id="snd" checked> Ton</label>
     <div class="lbl">Schon dran <span id="dcnt"></span></div>
@@ -307,6 +323,13 @@ function spin(){
 function showDrawn(){const d=S.drawn.filter(n=>present().includes(n));$('#drawn').innerHTML=d.map(n=>`<span>${esc(n)}</span>`).join('')||'<span style="background:none;color:var(--mute);font-weight:400">noch niemand</span>';$('#dcnt').textContent=d.length?`(${d.length})`:'';$('#reset').hidden=!S.norep}
 $('#spin').onclick=spin;$('#hub').onclick=spin;cv.onclick=spin;
 $('#reset').onclick=()=>{S.drawn=[];save();drawWheel();showDrawn()};
+function setTafel(on){document.body.classList.toggle('tafel',on);
+  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  setTimeout(drawWheel,50)}
+$('#tafelbtn').onclick=()=>setTafel(true);$('#tx').onclick=()=>setTafel(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('tafel')&&$('#win').hidden)setTafel(false)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('tafel'))setTafel(false)});
+
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#v-rad').hidden&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'){e.preventDefault();if(!$('#win').hidden)$('#win').hidden=true;else spin()}});
 
 /* ---------- Gruppen ---------- */
