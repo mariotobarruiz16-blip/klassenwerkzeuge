@@ -1199,7 +1199,7 @@ const EU4=new Set(VOK.filter(t=>t[5]===4).map(t=>t[0]));
 function drawEus(){const on=new Set($$('[name=eu]:checked').map(x=>x.value)),first=!$$('[name=eu]').length;$('#eus').innerHTML=EU.filter(([id])=>!EU4.has(id)||KL==='4').map(([id,lab])=>`<label><input type="checkbox" name="eu" value="${id}" ${(first?EDEF.includes(id):on.has(id))?'checked':''}> ${lab}</label>`).join('')}
 drawEus();
 $('#euall').addEventListener('click',()=>{$$('[name=eu]').forEach(c=>c.checked=true);build()});$('#eunone').addEventListener('click',()=>{$$('[name=eu]').forEach(c=>c.checked=false);build()});
-for(let t=2;t<=10;t++)$('#tablas').insertAdjacentHTML('beforeend',`<label><input type="checkbox" name="tabla" value="${t}" ${t<=5?'checked':''}> ${t}</label>`);
+for(let t=2;t<=10;t++)$('#tablas').insertAdjacentHTML('beforeend',`<label><input type="checkbox" name="tabla" value="${t}" checked> ${t}</label>`);
 
 const uniq=(n,fn)=>{const seen=new Set(),out=[];let g=0;while(out.length<n&&g++<300){const x=fn();if(!x)break;if(!seen.has(x.q)){seen.add(x.q);out.push(x)}}return out};
 const TALL=['dbericht','diagr','ezuordn','eqa','etext','dtext','dlesen','dfehler','dlueckt','dlesmal','dordnen','dplan','dsort','dredew','doest','dabschr','dsuch','dschreib','dgedicht'];

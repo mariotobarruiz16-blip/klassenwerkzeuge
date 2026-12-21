@@ -106,7 +106,7 @@ h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--mute);margin:0 0 16px}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-$('#reihen').innerHTML=[2,3,4,5,6,7,8,9,10].map(n=>`<label><input type="checkbox" name="r" value="${n}" ${n<=5?'checked':''}><span>${n}</span></label>`).join('');
+$('#reihen').innerHTML=[2,3,4,5,6,7,8,9,10].map(n=>`<label><input type="checkbox" name="r" value="${n}" checked><span>${n}</span></label>`).join('');
 $('#pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button class="del" data-k="del" aria-label="Löschen">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Fertig">✓</button>';
 const setR=f=>$$('[name=r]').forEach(c=>c.checked=f(+c.value));
 $('#r-all').onclick=()=>setR(()=>true);$('#r-low').onclick=()=>setR(n=>n<=5);$('#r-hi').onclick=()=>setR(n=>n>=6);$('#r-none').onclick=()=>setR(()=>false);
