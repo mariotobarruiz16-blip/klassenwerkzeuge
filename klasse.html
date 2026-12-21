@@ -305,11 +305,16 @@ function drawWheel(){
   const n=list.length,seg=Math.PI*2/n;
   const fs=Math.max(18,Math.min(56,Math.floor(1500/Math.max(n,6)/1.1)));
   for(let i=0;i<n;i++){
-    const a0=ang+i*seg-Math.PI/2,base=n===1?COLS[5]:COLS[(i+(n%COLS.length===1&&i===n-1?1:0))%COLS.length];
+    const a0=ang+i*seg-Math.PI/2,h=n===1?210:(i/n*360+8)%360;
+    const L=h>45&&h<175?43:52;  /* Gelb/Grün etwas dunkler, damit weiße Schrift lesbar bleibt */
     cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,R,a0,a0+seg);cx.closePath();
-    const g=cx.createRadialGradient(0,0,R*.12,0,0,R);g.addColorStop(0,shade(base,.28));g.addColorStop(.7,base);g.addColorStop(1,shade(base,-.22));
+    const g=cx.createRadialGradient(0,0,R*.1,0,0,R);
+    g.addColorStop(0,`hsl(${h} 85% ${L+14}%)`);g.addColorStop(.55,`hsl(${h} 80% ${L+4}%)`);g.addColorStop(1,`hsl(${h} 78% ${L-14}%)`);
     cx.fillStyle=g;cx.fill();
-    cx.lineWidth=3;cx.strokeStyle='rgba(255,255,255,.7)';cx.stroke();
+    /* Kante: dunkle Fuge + helle Lichtkante */
+    if(n>1){cx.save();cx.rotate(a0);
+      cx.beginPath();cx.moveTo(R*.14,0);cx.lineTo(R,0);cx.lineWidth=6;cx.strokeStyle='rgba(0,0,0,.28)';cx.stroke();
+      cx.beginPath();cx.moveTo(R*.14,3);cx.lineTo(R,3);cx.lineWidth=2.5;cx.strokeStyle='rgba(255,255,255,.65)';cx.stroke();cx.restore()}
   }
   /* Text */
   for(let i=0;i<n;i++){
@@ -321,10 +326,14 @@ function drawWheel(){
     cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=5;cx.shadowOffsetY=2;cx.fillStyle='#fff';cx.fillText(t,R-34,0);cx.restore();
   }
   /* Innenschatten am Rand + Glanz (Lichtquelle oben links, steht fest) */
-  const iv=cx.createRadialGradient(0,0,R*.78,0,0,R);iv.addColorStop(0,'rgba(0,0,0,0)');iv.addColorStop(1,'rgba(0,0,0,.24)');
+  const iv=cx.createRadialGradient(0,0,R*.6,0,0,R);iv.addColorStop(0,'rgba(0,0,0,0)');iv.addColorStop(.6,'rgba(0,0,0,.06)');iv.addColorStop(1,'rgba(0,0,0,.42)');
   cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle=iv;cx.fill();
-  const gl=cx.createRadialGradient(-R*.35,-R*.45,R*.05,-R*.2,-R*.3,R*.95);gl.addColorStop(0,'rgba(255,255,255,.34)');gl.addColorStop(.45,'rgba(255,255,255,.06)');gl.addColorStop(1,'rgba(255,255,255,0)');
+  const gl=cx.createRadialGradient(-R*.35,-R*.45,R*.05,-R*.2,-R*.3,R*.95);gl.addColorStop(0,'rgba(255,255,255,.5)');gl.addColorStop(.4,'rgba(255,255,255,.12)');gl.addColorStop(1,'rgba(255,255,255,0)');
   cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle=gl;cx.fill();
+  /* Ring um die Nabe */
+  cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=22;cx.shadowOffsetY=6;cx.beginPath();cx.arc(0,0,R*.2,0,7);cx.fillStyle='#2a3140';cx.fill();cx.restore();
+  const hg=cx.createLinearGradient(-R*.2,-R*.2,R*.2,R*.2);hg.addColorStop(0,'#f4f6fa');hg.addColorStop(.5,'#8a93a6');hg.addColorStop(1,'#2a3140');
+  cx.beginPath();cx.arc(0,0,R*.2,0,7);cx.lineWidth=10;cx.strokeStyle=hg;cx.stroke();
   rim(R,RW);
   /* Nieten auf dem Rand */
   const sn=n<=24?n:24;
