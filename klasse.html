@@ -292,6 +292,13 @@ function rim(R,w){
   cx.beginPath();cx.arc(0,0,R+w,0,7);cx.arc(0,0,R,0,7,true);cx.fillStyle=g;cx.fill('evenodd');
   cx.beginPath();cx.arc(0,0,R,0,7);cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.45)';cx.stroke();
 }
+/* Farbkreis wie im Malkasten (12 Farben): Gelb oben, dann im Uhrzeigersinn Orange, Rot, Violett, Blau, Grün.
+   Die Farbe hängt an der Position in der Klassenliste, damit sie sich beim Herausfallen nicht verschiebt. */
+const RYB=[60,45,30,15,0,-40,-80,-110,-135,-185,-240,-275,-300];
+function wheelHue(name,i,n){
+  const all=present(),total=all.length,pos=all.indexOf(name);
+  const t=(total>1&&pos>=0?pos/total:n>1?i/n:0)*12,k=Math.floor(t),f=t-k;
+  return (((RYB[k]+(RYB[k+1]-RYB[k])*f)%360)+360)%360}
 function drawWheel(){
   const W=1000,R=436,RW=26,list=pool();cx.clearRect(0,0,W,W);
   cx.save();cx.translate(W/2,W/2);
@@ -305,8 +312,8 @@ function drawWheel(){
   const n=list.length,seg=Math.PI*2/n;
   const fs=Math.max(18,Math.min(56,Math.floor(1500/Math.max(n,6)/1.1)));
   for(let i=0;i<n;i++){
-    const a0=ang+i*seg-Math.PI/2,h=n===1?210:(i/n*360+8)%360;
-    const L=h>45&&h<175?43:52;  /* Gelb/Grün etwas dunkler, damit weiße Schrift lesbar bleibt */
+    const a0=ang+i*seg-Math.PI/2,h=wheelHue(list[i],i,n);
+    const L=h>80&&h<180?40:h>38&&h<=80?48:52;  /* Grün/Gelb etwas dunkler, damit die weiße Schrift lesbar bleibt */
     cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,R,a0,a0+seg);cx.closePath();
     const g=cx.createRadialGradient(0,0,R*.1,0,0,R);
     g.addColorStop(0,`hsl(${h} 85% ${L+14}%)`);g.addColorStop(.55,`hsl(${h} 80% ${L+4}%)`);g.addColorStop(1,`hsl(${h} 78% ${L-14}%)`);
