@@ -581,7 +581,31 @@ bruch:'teil:Ganzes teilen|gleich:Gleich große Teile?|zaehl:Teile zählen|bild:B
 bruchw:'schr:Schreiben und lesen|wort:Bruchteil in Worten|zahl:Bruchteil mit Bruchzahl|ganz:Das Ganze finden|zerl:Ganze in Teile zerlegen|rest:Pizza und Reste|groesse:Halbe Stunde, Viertelliter …',bruchr:'verg:Vergleichen|ordn:Ordnen|rech:Gleichnamig rechnen|gleich:Gleichwertige Brüche',
 figur:'name:Figur benennen|zaehl:Ecken und Seiten zählen',symm:'achsen:Symmetrieachsen zählen|ergaenz:Spiegelbild zeichnen|ja:Symmetrisch? Ja oder nein|buchst:Symmetrische Buchstaben|waag:Spiegeln an waagrechter Achse|punkt:Spiegelpunkte zeichnen|achsz:Symmetrieachsen einzeichnen|farbe:Kästchen spiegeln|wahl:Richtiges Spiegelbild finden',paral:'par:Parallele erkennen|senk:Senkrechte erkennen|zeichnen:Parallele zeichnen',koord:'lesen:Punkt ablesen|setzen:Punkt einzeichnen',koerper:'zahl:Ecken, Kanten, Flächen|name:Körper benennen|raet:Körper-Rätsel',flaeche:'kaest:Kästchen zählen|rech:Rechteck (cm²)',umfang:'quad:Quadrat|rech:Rechteck|drei:Dreieck',
 text:'lang:Längere Geschichten|plus:Plus-Geschichten|minus:Minus-Geschichten|mal:Mal-Geschichten|geteilt:Geteilt-Geschichten|vergl:Vergleichen (wie viel mehr?)|zwei:Zwei Rechenschritte|geld:Geld und Rückgeld|laenge:Länge (m, cm, km)|gewicht:Gewicht (g, kg)|hohl:Hohlmaße (l, ml)|umfang:Umfang berechnen|flaech:Fläche berechnen|zeit:Zeit und Uhr|bruch:Brüche im Alltag|raetsel:Denkrätsel|knobel:Knobelaufgaben (zum Knobeln)|stat:Statistik: Durchschnitt, Umfrage (4. Klasse)|wahrsch:Wahrscheinlichkeit: Chance, Würfel (4. Klasse)',len:UC,mass:UC,vol:UC,zeit:UC,geld:UC};
-const GR=[['Grundrechenarten','plus minus mal geteilt schrift schr4'],['Zahlen','ordnen vergl folge strahl nachbar stellen runden dop komma'],['Rechenrätsel','luecke wahr mauer zeichen'],['Brüche','bruch bruchw bruchr'],['Geometrie','figur symm paral schnitt koord koerper flaeche flinh umfang'],['Größen','len mass vol zeit geld zspanne'],['Sachaufgaben und Daten','text diagr stat wahrsch']];
+/* Geld zählen: Münzen und Scheine abbilden und den Betrag bestimmen */
+const GD={1:16.25,2:18.75,5:21.25,10:19.75,20:22.25,50:24.25,100:23.25,200:25.75},GN={5:[79,41],10:[84,44],20:[88,47],50:[92,51],100:[97,54],200:[101,54]},GNC={5:'#cfd6cc',10:'#f2b9b1',20:'#b7cdf2',50:'#f7cf9b',100:'#b8e1b2',200:'#ebdc9c'};
+const GF='font-family="Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" stroke="none" fill="#222"';
+const coinSvg=(c,x,y)=>{const r=GD[c]*.825,cu=c<10,eu=c>=100,ring=cu?'#dca06c':c===100?'#dfe3e8':'#ecc862',core=c===100?'#ecc862':c===200?'#dfe3e8':null;
+  const t=eu?`<text y="${r*.2}" font-size="${r*.58}" ${GF}>${c/100}€</text>`:`<text y="${r*.2}" font-size="${r*.78}" ${GF}>${c}</text><text y="${r*.62}" font-size="${r*.3}" ${GF}>CENT</text>`;
+  return`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="${r}" fill="${ring}" stroke="#444" stroke-width="1.4"/>${core?`<circle r="${r*.64}" fill="${core}" stroke="#777" stroke-width="1"/>`:`<circle r="${r*.86}" stroke="#0003" stroke-width=".8"/>`}${t}</g>`};
+const noteSvg=(c,x,y)=>{const [w,h]=GN[c];
+  return`<g transform="translate(${(x-w/2).toFixed(1)},${(y-h/2).toFixed(1)})"><rect width="${w}" height="${h}" rx="3" fill="${GNC[c]}" stroke="#555" stroke-width="1.3"/><rect x="3.5" y="3.5" width="${w-7}" height="${h-7}" rx="2" stroke="#0004" stroke-width=".8"/><circle cx="${w*.17}" cy="${h/2}" r="${h*.19}" stroke="#0004" stroke-width=".8"/><text x="${w*.62}" y="${h*.62}" font-size="${h*.4}" ${GF}>${c} €</text></g>`};
+const geldBild=L=>{const W=300,P=8,G=8,rows=[];let cur=[],cw=0;
+  L.forEach(i=>{const w=i.t==='n'?GN[i.v][0]:GD[i.v]*1.65,h=i.t==='n'?GN[i.v][1]:GD[i.v]*1.65;if(cur.length&&(cur[0].t!==i.t||cw+G+w>W-2*P)){rows.push(cur);cur=[];cw=0}cw+=(cur.length?G:0)+w;cur.push({...i,w,h})});if(cur.length)rows.push(cur);
+  let y=P,out='';rows.forEach(r=>{const rh=Math.max(...r.map(i=>i.h)),tw=r.reduce((a,i)=>a+i.w,0)+G*(r.length-1);let x=(W-tw)/2;
+    r.forEach(i=>{const cx=x+i.w/2+rnd(-2,2),cy=y+rh/2+rnd(-3,3);out+=i.t==='n'?noteSvg(i.v,cx,cy):coinSvg(i.v,cx,cy);x+=i.w+G});y+=rh+G});
+  const H=y+P-G;return sv(W,H,`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" stroke="#5aa5a0" stroke-width="2"/>${out}`)};
+const eur=c=>c%100?`${(c/100).toFixed(2).replace('.',',')} €`:`${c/100} €`;
+Object.assign(G,{geldz:['Geld zählen','Wie viel Geld ist das? Zähle Münzen und Scheine.',()=>{const v=pick(vr('geldz'));if(!v)return null;
+  const mk=(a,n,t)=>Array.from({length:n},()=>({t,v:pick(a)})),srt=(a,sh)=>sh?a.sort(()=>Math.random()-.5):a.sort((x,y)=>y.v-x.v);
+  const ALL=[1,2,5,10,20,50,100,200];let L=[],unit='€';
+  if(v==='cent'){unit='Cent';const C=D===0?[5,10,20,50]:[1,2,5,10,20,50];let g=0;do{L=mk(C,rnd(D===0?3:4,D===0?5:D===1?6:8),'c')}while(D<2&&L.reduce((a,i)=>a+i.v,0)>100&&g++<40);L=srt(L,D>0)}
+  else if(v==='muenz'){L=srt(mk(D===0?[10,20,50,100,200]:ALL,rnd(D===0?3:D===1?4:5,D===0?5:D===1?6:8),'c'),D>0)}
+  else if(v==='schein'){L=srt(mk(D===0?[5,10,20,50]:D===1?[5,10,20,50,100]:[5,10,20,50,100,200],rnd(D===0?3:D===1?4:5,D===0?4:D===1?5:7),'n'),D>0)}
+  else{const N=srt(mk(D===0?[5,10,20]:D===1?[5,10,20,50]:[5,10,20,50,100],rnd(1,D===0?2:3),'n'),D>0),C=srt(mk(D===0?[100,200]:D===1?[10,20,50,100,200]:ALL,rnd(D===0?2:D===1?3:3,D===0?3:D===1?4:5),'c'),D>0);L=[...N,...C]}
+  const tot=L.reduce((a,i)=>a+(i.t==='n'?i.v*100:i.v),0);
+  return{q:`gz${v}${L.map(i=>i.t+i.v).join('_')}`,html:`<div style="display:flex;flex-direction:column;gap:4px">${geldBild(L)}<span style="align-self:flex-end;font-weight:700">= <i class="bl" style="width:80px"></i> ${unit}</span></div>`,a:unit==='Cent'?`${tot} Cent`:eur(tot)}}]});
+VAR.geldz='cent:Münzen bis 1 € (in Cent)|muenz:Münzen (in € und Cent)|schein:Scheine (in €)|misch:Münzen und Scheine';
+const GR=[['Grundrechenarten','plus minus mal geteilt schrift schr4'],['Zahlen','ordnen vergl folge strahl nachbar stellen runden dop komma'],['Rechenrätsel','luecke wahr mauer zeichen'],['Brüche','bruch bruchw bruchr'],['Geometrie','figur symm paral schnitt koord koerper flaeche flinh umfang'],['Größen','len mass vol zeit geld geldz zspanne'],['Sachaufgaben und Daten','text diagr stat wahrsch']];
 const COLS={symm:4,plus:3,minus:3,mal:3,geteilt:3,schrift:3,luecke:3,vergl:3,nachbar:3,mauer:3,zeichen:3,figur:3,schr4:2};
 /*K4-START*/
 /* Neue Aufgabentypen der 4. Klasse (nur sichtbar, wenn „4. Klasse“ gewählt ist) */
@@ -670,7 +694,7 @@ Object.assign(VAR,{komma:'verg:Vergleichen und ordnen|um:Umwandeln (€, m, kg)|
 /*K4-END*/
 const CAT={};GR.forEach(([,ks],i)=>ks.split(' ').forEach(k=>CAT[k]=i));
 const CC=[['#2f6fde','#eef4ff'],['#12909b','#e9f7f8'],['#7b57d1','#f2edfc'],['#e8730c','#fff3e6'],['#2e9e5b','#e9f7ee'],['#d6457a','#fdeef4'],['#b8860b','#fff8e1']];
-const ICON={plus:'➕',minus:'➖',mal:'✖️',geteilt:'➗',schrift:'✏️',ordnen:'🔢',vergl:'⚖️',folge:'🪜',strahl:'📏',nachbar:'👋',stellen:'🏠',runden:'🎯',dop:'✌️',luecke:'❓',wahr:'✅',mauer:'🧱',zeichen:'🔣',bruch:'🍕',bruchw:'🍰',bruchr:'🍫',figur:'🔷',symm:'🦋',paral:'↔️',schnitt:'❌',koord:'📍',koerper:'🧊',flaeche:'🟦',umfang:'📐',len:'📏',mass:'⚖️',vol:'🧪',zeit:'⏰',geld:'💶',zspanne:'⌛',text:'📖'};
+const ICON={plus:'➕',minus:'➖',mal:'✖️',geteilt:'➗',schrift:'✏️',ordnen:'🔢',vergl:'⚖️',folge:'🪜',strahl:'📏',nachbar:'👋',stellen:'🏠',runden:'🎯',dop:'✌️',luecke:'❓',wahr:'✅',mauer:'🧱',zeichen:'🔣',bruch:'🍕',bruchw:'🍰',bruchr:'🍫',figur:'🔷',symm:'🦋',paral:'↔️',schnitt:'❌',koord:'📍',koerper:'🧊',flaeche:'🟦',umfang:'📐',len:'📏',mass:'⚖️',vol:'🧪',zeit:'⏰',geld:'💶',geldz:'🪙',zspanne:'⌛',text:'📖'};
 Object.assign(ICON,{komma:'🔟',flinh:'🟩',schr4:'✏️',diagr:'📊',stat:'📈',wahrsch:'🎲'}); // K4-Icons: erst nach der Definition von ICON
 /* ===== ENGLISCH ===== */
 const shf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -814,6 +838,7 @@ const BUILT=[
  {name:'Brüche: Einstieg',topics:{bruch:['teil','gleich','zaehl','bild','faerb','menge','auswahl'],bruchw:['schr','zerl','rest','groesse']},diff:'0',pages:'1'},
  {name:'Zahlenraum erkunden',topics:{strahl:['ablesen','einzeichnen'],ordnen:null,vergl:null,folge:null,nachbar:null,stellen:null,runden:null},nivel:'2',diff:'1',pages:'1'},
  {name:'Größen umwandeln',topics:{len:null,mass:null,vol:null,zeit:null,geld:null,zspanne:null},nivel:'2',diff:'1',pages:'1'},
+ {name:'Geld zählen',topics:{geldz:['cent','muenz','schein','misch']},diff:'1',pages:'1'},
  {name:'Geometrie-Mix',topics:{figur:null,symm:null,paral:null,schnitt:null,koord:null,koerper:null,flaeche:null,umfang:null},diff:'1',pages:'1'},
  {name:'Englisch: Wortschatz',topics:{ebild:null,euebers:null,eluecke:null,eordnen:null,ezuordn:null},diff:'1',pages:'1'},
  {name:'Englisch: Rätsel',topics:{esuch:null,ekat:null,eabc:null,erf:null},diff:'1',pages:'1'},
