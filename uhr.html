@@ -68,13 +68,13 @@ select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);bac
 @media(max-width:860px){.ws{grid-template-columns:1fr}}
 #out{overflow-x:auto}
 .pg{background:#fff;color:#111;width:210mm;height:297mm;margin:0 auto 18px;padding:11mm 12mm;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-family:Helvetica,Arial,sans-serif}
-.pbar{background:linear-gradient(90deg,#2f6fde,#7b57d1);color:#fff;border-radius:10px;padding:12px 18px;font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px}
-.pbar.gr{background:#555}
+.pbar{background:linear-gradient(90deg,#0F5132,#1B6B46);color:#fff;border-radius:10px;padding:12px 18px;font-size:23px;font-weight:600;font-family:"EB Garamond",Garamond,Georgia,serif;letter-spacing:.03em;display:flex;align-items:center;gap:10px}
+.pbar.gr{background:#5C5F57}
 .nf{display:flex;gap:24px;margin:10px 0 4px;font-size:14px}
 .nf span{display:flex;flex:1;gap:6px;align-items:flex-end}.nf span:last-child{flex:.7}
 i.ln{flex:1;border-bottom:1px solid #111;min-width:40px;height:1em;display:block}
 .sc{background:var(--t);border:1.5px solid var(--c);border-radius:12px;padding:8px 10px 10px;margin:8px 0}
-.sc h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:14px;color:#1d2433}
+.sc h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:14px;color:#1E2A23}
 .sc h3 b{background:var(--c);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
 .sc h3 .ic{margin-left:auto;font-size:17px}
 .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -347,7 +347,7 @@ $('#sNext').onclick=sNew;$('#sLvl').addEventListener('change',sNew);$('#sFmt').a
 $$('#set [data-s]').forEach(b=>b.onclick=()=>{S.cur=(S.cur+ +b.dataset.s+1440)%1440;sDraw();sNowTxt();if(!S.done){$('#sFb').textContent='';$('#sCard').className='card cbox qcard'}});
 
 /* ---------- Arbeitsblatt ---------- */
-const COL={lesen:['#2f6fde','#eef4ff','🕒'],zeichnen:['#e5484d','#fff0f0','✏️'],digital:['#2e9e5b','#ebf8ef','🔢'],tageszeit:['#f08c2e','#fff5e8','🌤️'],verbinden:['#7b57d1','#f3efff','🔗'],spaeter:['#0e9aa7','#e7f8f9','⏩']};
+const COL={lesen:['#3D6688','#E5EDF4','🕒'],zeichnen:['#B4533F','#F7E9E4','✏️'],digital:['#1B6B46','#E8F1EA','🔢'],tageszeit:['#A47A26','#F6EEDB','🌤️'],verbinden:['#6F5A8E','#EFEAF4','🔗'],spaeter:['#2C7873','#E3F0EE','⏩']};
 function wsTitle(k,l){const T={
  lesen:{de:['Wie spät ist es?','Schreibe die Uhrzeit in Worten auf.'],en:['What time is it?','Schreibe die Uhrzeit auf Englisch (z. B. half past three).']},
  zeichnen:{de:['Zeichne die Zeiger ein','Der kleine Zeiger zeigt die Stunden, der große die Minuten.'],en:['Draw the hands','Lies die englische Uhrzeit und zeichne beide Zeiger ein.']},

@@ -247,7 +247,8 @@ let HARD=new Set();try{HARD=new Set(JSON.parse(store.get('kk_hard')||'[]'))}catc
 const saveH=()=>{store.set('kk_hard',JSON.stringify([...HARD]));$('#hardN').textContent=`(${HARD.size})`};
 const hard=w=>{HARD.add(w.en);saveH()},easy=w=>{if(HARD.delete(w.en))saveH()};
 
-$('#themen').innerHTML=EU.map(([id,lab,ic,s])=>`<label><input type="checkbox" name="t" value="${id}" ${S.t.includes(id)?'checked':''}><span>${ic} ${lab} <em>${s.split(';').length}</em></span></label>`).join('');
+const K4K=(()=>{try{return localStorage.getItem('kw_klasse')==='4'}catch(e){return false}})();
+$('#themen').innerHTML=EU.filter((_,i)=>VOK[i][5]!==4||K4K).map(([id,lab,ic,s])=>`<label><input type="checkbox" name="t" value="${id}" ${S.t.includes(id)?'checked':''}><span>${ic} ${lab} <em>${s.split(';').length}</em></span></label>`).join('');
 const setR=(n,v)=>{const r=$(`[name=${n}][value="${v}"]`)||$(`[name=${n}]`);r.checked=true};
 setR('mode',S.mode);setR('dir',S.dir);setR('n',S.n);setR('pairs',S.pairs);setR('teams',S.teams);setR('lay',S.lay);$('#speak').checked=S.speak;S.img=true;$('#img').checked=true;
 const val=n=>$(`[name=${n}]:checked`).value;

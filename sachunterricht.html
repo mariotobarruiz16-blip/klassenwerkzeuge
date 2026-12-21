@@ -121,6 +121,15 @@ header.top{display:flex;align-items:center;gap:18px;padding:10px 20px;background
 .spread{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly}
 .match.spread{display:grid;align-content:space-evenly}
 .tfr{display:grid;grid-template-columns:8mm 1fr 11mm 11mm;align-items:center;justify-items:start;border-bottom:.25mm solid #bbb;padding:calc(var(--k)*2.6mm) 1.5mm}
+.tbw{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}.tbw .btab{flex:1 1 auto;height:100%}.btab{width:100%;border-collapse:collapse;margin:1mm 0 2mm}
+.btab th{background:#d6e6f5;border:.3mm solid #7da4c8;padding:1.6mm 2mm;font-size:3.9mm;text-align:center}
+.btab td{border:.3mm solid #7da4c8;padding:calc(var(--k,1)*1.2mm) 2mm;vertical-align:middle;font-size:3.9mm}
+.btab td.bp{background:#eef5fc;width:24mm;text-align:center}.btab td.bp svg{width:calc(var(--k,1)*17mm);height:calc(var(--k,1)*17mm)}
+.btab td.bn{width:38mm}.btab td.bz{width:24mm;text-align:center;font-weight:700}
+.btab tr.tot td{background:#eef5fc;font-weight:700;text-align:right}
+.zscene{background:#f3f8fd;border:.3mm solid #b8d6f0;border-radius:3mm;padding:2mm;display:flex;align-items:center;justify-content:center}
+.zwrap{display:flex;flex-direction:column;flex:1 1 auto;margin:2mm 0;min-height:0}.zwrap .btab{margin-top:3mm}.zwrap .btab td.bp svg{width:calc(var(--k,1)*11mm);height:calc(var(--k,1)*11mm)}.zwrap .btab td{padding-top:calc(var(--k,1)*.6mm);padding-bottom:calc(var(--k,1)*.6mm)}
+.zscene svg{width:100%;height:auto;max-height:calc(var(--k,1)*66mm + var(--g,0)*40mm)}
 .tfr .box{justify-self:center}.tfr.th{border:0;padding-bottom:0}.tfr.th b{justify-self:center}
 .tf{width:100%;border-collapse:collapse}
 .tf th{font-size:11pt;padding:1mm}
@@ -1990,6 +1999,35 @@ S({ id: "lzk", name: "Lernzielkontrolle", cat: "Kontrolle", lv: true, desc: "Kur
   if (oq2.length) add += H("Beantworte in ganzen Sätzen.", oq2.length * 2) + oq2.map(([q, a]) => `<p class="oq"><b>${esc(q)}</b></p>${sol ? solLines(a, 2) : lines(2)}`).join("");
   add += `<div class="lzsum"><span>Gesamt: <b>___ / ${pts} Punkte</b></span><span>${face(0)}${face(1)}${face(2)}</span><span>Unterschrift: <i class="nl"></i></span></div>${foot(t)}`;
   return [s + add];
+} });
+
+// --- Körper-Stil: farbige Bilder, Tabelle, Zählbild ---
+const BPAL = ["#cfe8ff", "#ffd9a8", "#c9efc3", "#ffc9d6", "#e3d2f7", "#fff2a6", "#c8f0ec"];
+const colSvg = (k, c, cls = "") => svgOf(k, "", cls).replace(/fill="#fff"/g, `fill="${c}"`).replace(/fill="#ffffff"/g, `fill="${c}"`);
+const bildPairs = (t) => { const o = [], seen = new Set(); (t.match || []).forEach(m => (m.icons || []).forEach((ic, i) => { if (ic && IC[ic] && m.pairs[i] && !seen.has(ic)) { seen.add(ic); o.push({ ic, n: m.pairs[i][0], d: m.pairs[i][1] }); } })); return o; };
+
+S({ id: "tabelle", name: "Bild-Tabelle", cat: "Üben", lv: true, desc: "Farbige Bilder in einer Tabelle: Namen aufschreiben (★: mit Wörterkasten, ★★: ohne)", render(t, L, r, sol) {
+  const P = bildPairs(t); if (P.length < 4) return [];
+  const v = pick(P, Math.min(P.length, L === 1 ? 5 : 7), r), cols = shuffle(BPAL, r);
+  return [`${head(t, "Bilder-Tabelle", "i_stift", L, sol)}${task(L === 1 ? "Wie heißt das Bild? Schreibe das Wort in die Tabelle. Die Wörter im Kasten helfen dir." : "Wie heißt das Bild? Schreibe das Wort in die Tabelle.")}
+  ${L === 1 ? bank(v.map(x => x.n), r) : ""}
+  <div class="tbw"><table class="btab"><tr><th>Bild</th><th>Name</th><th>Das gehört dazu</th></tr>${v.map((x, i) => `<tr><td class="bp">${colSvg(x.ic, sol ? cols[i % cols.length] : cols[i % cols.length])}</td><td class="bn">${sol ? `<span class="sw">${esc(x.n)}</span>` : ""}</td><td>${esc(x.d)}</td></tr>`).join("")}</table></div>
+  <div class="grow">${task("Wähle zwei Wörter und schreibe mit jedem einen eigenen Satz.")}${lines(3)}</div>${foot(t)}`];
+} });
+
+S({ id: "zaehlen", name: "Zählbild", cat: "Üben", lv: true, desc: "Bunte Bilder zählen und in eine Tabelle eintragen (★: 4 Bilder, ★★: 6 Bilder)", render(t, L, r, sol) {
+  const P = bildPairs(t); if (P.length < 4) return [];
+  const kinds = pick(P, Math.min(P.length, L === 1 ? 4 : 6), r), pal = shuffle(BPAL, r), mxN = L === 1 ? 5 : 8;
+  const cnt = kinds.map(() => 1 + Math.floor(r() * mxN));
+  const all = shuffle(kinds.flatMap((k, i) => Array(cnt[i]).fill(i)), r);
+  const C = 7, cell = 100, rows = Math.ceil(all.length / C);
+  const sc = all.map((i, n) => `<svg x="${(n % C) * cell + 6}" y="${Math.floor(n / C) * cell + 6}" width="${cell - 12}" height="${cell - 12}" viewBox="${IC[kinds[i].ic].v}" fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${IC[kinds[i].ic].s.replace(/fill="#fff(fff)?"/g, `fill="${pal[i % pal.length]}"`)}</svg>`).join("");
+  const tot = cnt.reduce((a, b) => a + b, 0), most = cnt.indexOf(Math.max(...cnt));
+  return [`${head(t, "Wie viele sind es?", "i_stift", L, sol)}${task("Zähle jedes Bild. Schreibe die Anzahl in die Tabelle." + (L === 2 ? " Rechne zum Schluss alles zusammen." : ""))}
+  <div class="zwrap"><div class="zscene"><svg viewBox="0 0 ${C * cell} ${rows * cell}" xmlns="http://www.w3.org/2000/svg">${sc}</svg></div>
+  <div class="tbw"><table class="btab"><tr><th>Bild</th><th>Name</th><th>Anzahl</th></tr>${kinds.map((k, i) => `<tr><td class="bp">${colSvg(k.ic, pal[i % pal.length])}</td><td class="bn">${esc(k.n)}</td><td class="bz">${sol ? cnt[i] : ""}</td></tr>`).join("")}${L === 2 ? `<tr class="tot"><td colspan="2">Insgesamt</td><td class="bz">${sol ? tot : ""}</td></tr>` : ""}</table></div></div>
+  ${task(L === 1 ? "Welches Bild gibt es am häufigsten? Schreibe das Wort." : "Welches Bild gibt es am häufigsten und welches am seltensten? Schreibe beide Wörter.")}${sol ? solLines(L === 1 ? kinds[most].n : kinds[most].n + " (am häufigsten), " + kinds[cnt.indexOf(Math.min(...cnt))].n + " (am seltensten)", 1) : lines(L === 1 ? 1 : 2)}
+  ${foot(t)}`];
 } });
 
 // ===== Seiten erzeugen =====

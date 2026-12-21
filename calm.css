@@ -1,6 +1,6 @@
 /* ===== CALM SYSTEM · Stil für alle Klassenwerkzeuge =====
    Wird als letzte Stilquelle in jeder Seite geladen und überschreibt nur Farben, Schrift und Formen.
-   Druckblätter (.pg und Druckansicht) bleiben unverändert.
+   Druckblätter (.pg) nutzen eigene, gedeckte Farben der Palette (siehe CC in index.html).
    Palette: Forest #0F5132 · Mint #B7D9C1 · Ivory #FAF9F4 · Stone #D6D3C8 */
 @import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap");
 
@@ -76,8 +76,8 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .bar i{background:var(--forest)!important;border-radius:999px}
 .bar i.low{background:var(--bad)!important}
 /* Kopfzeile der Arbeitsblätter ist kein Fortschrittsbalken */
-.pg .bar{background:linear-gradient(90deg,#2f6fde,#7b57d1)!important;border-radius:10px!important}
-.pg .bar.gr{background:#555!important}
+.pg .bar{background:linear-gradient(90deg,#0F5132,#1B6B46)!important;border-radius:10px!important}
+.pg .bar.gr{background:#5C5F57!important}
 
 /* Einmaleins / Quiz-Rückmeldung */
 .q.ok{background:var(--mint2)!important;border-color:var(--forest)!important}
