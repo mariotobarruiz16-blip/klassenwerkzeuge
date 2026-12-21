@@ -8,18 +8,19 @@ const gdim=i=>i.t==='n'?{w:GN[i.v][0],h:GN[i.v][1]}:{w:GD[i.v]*2.1,h:GD[i.v]*2.1
 const gpt=(p,u,v)=>{const c=Math.cos(p.a),s=Math.sin(p.a);return[p.x+u*c-v*s,p.y+u*s+v*c]};
 const ghit=(p,[x,y])=>{const c=Math.cos(p.a),s=Math.sin(p.a),dx=x-p.x,dy=y-p.y;return p.t==='c'?dx*dx+dy*dy<(p.w/2+.5)**2:Math.abs(dx*c+dy*s)<p.w/2+1&&Math.abs(dy*c-dx*s)<p.h/2+1};
 const gkey=p=>{const grid=(u0,u1,v0,v1)=>{const o=[];for(let i=0;i<=5;i++)for(let j=0;j<=4;j++)o.push(gpt(p,(u0+(u1-u0)*i/5)*p.w,(v0+(v1-v0)*j/4)*p.h));return o};
-  if(p.t==='n')return[grid(.08,.4,-.46,-.1),grid(-.49,-.08,.2,.47)];
+  if(p.t==='n')return p.v===5?[grid(-.49,-.08,.2,.47)]:[grid(.08,.4,-.46,-.1),grid(-.49,-.08,.2,.47)];
   const o=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)if(i*i+j*j<=16)o.push(gpt(p,i/4*.37*p.w,j/4*.37*p.w));return[o]};
+const gfl=p=>{const o=[];if(p.t==='n')for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)o.push(gpt(p,i/7*p.w,j/7*p.h));return o};
 const gwirr=(L,W,P)=>{const items=L.map(i=>({...i,...gdim(i)})).sort((a,b)=>(a.t==='c')-(b.t==='c')||Math.random()-.5);
-  const area=items.reduce((a,i)=>a+i.w*i.h,0),Wb=W,Wi=Math.round(Math.min(Wb,Math.max(190,Math.sqrt(area)*1.9)));W=Wi;let H=Math.max(area*1.15/W,Math.max(...items.map(i=>i.h))*1.9+2*P);
+  const area=items.reduce((a,i)=>a+i.w*i.h,0),Wb=W,Wi=Math.round(Math.min(Wb,Math.max(190,Math.sqrt(area)*1.9)));W=Wi;let H=Math.max(area*1.3/W,Math.max(...items.map(i=>i.h))*1.9+2*P);
   for(let tryNo=0;tryNo<200;tryNo++){const done=[];
     for(const it of items){let best=null,score=-1,n=0;
       for(let k=0;k<400&&n<30;k++){const p={...it,a:(Math.random()-.5)*(it.t==='n'?.5:.7),x:0,y:0},c=Math.abs(Math.cos(p.a)),s=Math.abs(Math.sin(p.a)),ex=p.t==='c'?p.w/2:(p.w*c+p.h*s)/2,ey=p.t==='c'?p.h/2:(p.w*s+p.h*c)/2;
         p.x=P+ex+Math.random()*(W-2*P-2*ex);p.y=P+ey+Math.random()*(H-2*P-2*ey);
-        const free=done.map(d=>d.free.filter(g=>!g.some(q=>ghit(p,q))));if(free.some(f=>!f.length))continue;n++;
+        const free=done.map(d=>d.free.filter(g=>!g.some(q=>ghit(p,q))));if(free.some(f=>!f.length))continue;const rest=done.map(d=>d.rest.filter(q=>!ghit(p,q)));if(rest.some((r,i)=>done[i].t==='n'&&r.length<25))continue;n++;
         let cov=0,all=0;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const q=gpt(p,i/7*p.w,j/7*p.h);all++;if(done.some(d=>ghit(d,q)))cov++}
-        const sc=Math.min(cov/all,.3)+Math.random()*.08;if(sc>score){score=sc;best={p,free}}}
-      if(!best)break;best.free.forEach((f,i)=>done[i].free=f);done.push({...best.p,free:gkey(best.p)})}
+        const sc=Math.min(cov/all,.3)+Math.random()*.08;if(sc>score){score=sc;best={p,free,rest}}}
+      if(!best)break;best.free.forEach((f,i)=>{done[i].free=f;done[i].rest=best.rest[i]});done.push({...best.p,free:gkey(best.p),rest:gfl(best.p)})}
     if(done.length===items.length)return{H:Math.ceil(H),items:done.map(d=>({...d,x:d.x+(Wb-Wi)/2}))};
     if(tryNo%3===2)H+=10}
   return null};
