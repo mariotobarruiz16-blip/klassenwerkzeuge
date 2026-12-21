@@ -289,8 +289,8 @@ function pool(){const p=present();if(!S.norep)return p;const r=p.filter(n=>!S.dr
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,k=Math.abs(f);r=Math.round(r+(t-r)*k);g=Math.round(g+(t-g)*k);b=Math.round(b+(t-b)*k);return `rgb(${r},${g},${b})`};
 function rim(R,w){
   const g=cx.createLinearGradient(-R,-R,R,R);g.addColorStop(0,'#5a6478');g.addColorStop(.35,'#e9edf5');g.addColorStop(.6,'#8a93a6');g.addColorStop(1,'#2a3140');
-  cx.beginPath();cx.arc(0,0,R+w,0,7);cx.arc(0,0,R,0,7,true);cx.fillStyle=g;cx.fill('evenodd');
-  cx.beginPath();cx.arc(0,0,R,0,7);cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.45)';cx.stroke();
+  cx.beginPath();cx.arc(0,0,R+w,0,6.2832);cx.arc(0,0,R,0,6.2832,true);cx.fillStyle=g;cx.fill('evenodd');
+  cx.beginPath();cx.arc(0,0,R,0,6.2832);cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.45)';cx.stroke();
 }
 /* Farbkreis wie im Malkasten (12 Farben): Gelb oben, dann im Uhrzeigersinn Orange, Rot, Violett, Blau, Grün.
    Die Farbe hängt an der Position in der Klassenliste, damit sie sich beim Herausfallen nicht verschiebt. */
@@ -303,10 +303,10 @@ function drawWheel(){
   const W=1000,R=450,RW=24,list=pool();cx.clearRect(0,0,W,W);
   cx.save();cx.translate(W/2,W/2);
   /* Schatten unter dem Rad */
-  cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=20;cx.shadowOffsetY=8;cx.beginPath();cx.arc(0,0,R+RW-2,0,7);cx.fillStyle='#2a3140';cx.fill();cx.restore();
+  cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=20;cx.shadowOffsetY=8;cx.beginPath();cx.arc(0,0,R+RW-2,0,6.2832);cx.fillStyle='#2a3140';cx.fill();cx.restore();
   if(!list.length){
     const g=cx.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R);g.addColorStop(0,'#f1f3f8');g.addColorStop(1,'#c3c9d6');
-    cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle=g;cx.fill();rim(R,RW);
+    cx.beginPath();cx.arc(0,0,R,0,6.2832);cx.fillStyle=g;cx.fill();rim(R,RW);
     cx.fillStyle='#667085';cx.font='bold 44px system-ui';cx.textAlign='center';cx.fillText(present().length?'Alle waren dran! 🎉':'Keine Namen',0,-110);cx.restore();$('#spin').disabled=true;return}
   $('#spin').disabled=false;
   const n=list.length,seg=Math.PI*2/n;
@@ -336,20 +336,20 @@ function drawWheel(){
   }
   /* Innenschatten am Rand + Glanz (Lichtquelle oben links, steht fest) */
   const iv=cx.createRadialGradient(0,0,R*.6,0,0,R);iv.addColorStop(0,'rgba(0,0,0,0)');iv.addColorStop(.6,'rgba(0,0,0,.06)');iv.addColorStop(1,'rgba(0,0,0,.42)');
-  cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle=iv;cx.fill();
+  cx.beginPath();cx.arc(0,0,R,0,6.2832);cx.fillStyle=iv;cx.fill();
   const gl=cx.createRadialGradient(-R*.35,-R*.45,R*.05,-R*.2,-R*.3,R*.95);gl.addColorStop(0,'rgba(255,255,255,.5)');gl.addColorStop(.4,'rgba(255,255,255,.12)');gl.addColorStop(1,'rgba(255,255,255,0)');
-  cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle=gl;cx.fill();
+  cx.beginPath();cx.arc(0,0,R,0,6.2832);cx.fillStyle=gl;cx.fill();
   /* Ring um die Nabe */
-  cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=22;cx.shadowOffsetY=6;cx.beginPath();cx.arc(0,0,R*.16,0,7);cx.fillStyle='#2a3140';cx.fill();cx.restore();
+  cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=22;cx.shadowOffsetY=6;cx.beginPath();cx.arc(0,0,R*.16,0,6.2832);cx.fillStyle='#2a3140';cx.fill();cx.restore();
   const hg=cx.createLinearGradient(-R*.16,-R*.16,R*.16,R*.16);hg.addColorStop(0,'#f4f6fa');hg.addColorStop(.5,'#8a93a6');hg.addColorStop(1,'#2a3140');
-  cx.beginPath();cx.arc(0,0,R*.16,0,7);cx.lineWidth=10;cx.strokeStyle=hg;cx.stroke();
+  cx.beginPath();cx.arc(0,0,R*.16,0,6.2832);cx.lineWidth=10;cx.strokeStyle=hg;cx.stroke();
   rim(R,RW);
   /* Nieten auf dem Rand */
   const sn=n<=24?n:24;
   for(let i=0;i<sn;i++){
     const a=(n<=24?ang+i*seg-Math.PI/2:i*Math.PI*2/sn),x=Math.cos(a)*(R+RW/2),y=Math.sin(a)*(R+RW/2);
     const sg=cx.createRadialGradient(x-2,y-2,1,x,y,8);sg.addColorStop(0,'#fff');sg.addColorStop(.5,'#f2a33a');sg.addColorStop(1,'#a8641a');
-    cx.beginPath();cx.arc(x,y,7,0,7);cx.fillStyle=sg;cx.fill();cx.lineWidth=1.5;cx.strokeStyle='rgba(0,0,0,.4)';cx.stroke();
+    cx.beginPath();cx.arc(x,y,7,0,6.2832);cx.fillStyle=sg;cx.fill();cx.lineWidth=1.5;cx.strokeStyle='rgba(0,0,0,.4)';cx.stroke();
   }
   cx.restore();
 }
