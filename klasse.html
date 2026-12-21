@@ -38,10 +38,10 @@ details.list>summary .cnt{margin-left:auto;font-size:13px;color:var(--accent);ba
 /* Rad */
 .wheelbox{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
 @media(max-width:820px){.wheelbox{grid-template-columns:1fr}}
-.wheel{position:relative;max-width:620px;margin:0 auto;width:100%}
+.wheel{position:relative;max-width:780px;margin:0 auto;width:100%}
 .wheel canvas{width:100%;height:auto;display:block;cursor:pointer}
 .ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:44px;height:58px;background:linear-gradient(100deg,#f76a5f 0%,#d9433a 45%,#8f1f19 100%);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));z-index:2}
-.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#e4e8f1 55%,#b9c0d0);color:#1d2433;border:6px solid #2a3140;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(14px,2.4vw,20px);cursor:pointer;user-select:none;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 -4px 8px rgba(0,0,0,.18),inset 0 3px 5px rgba(255,255,255,.8)}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#e4e8f1 55%,#b9c0d0);color:#1d2433;border:6px solid #2a3140;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(12px,2vw,17px);cursor:pointer;user-select:none;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 -4px 8px rgba(0,0,0,.18),inset 0 3px 5px rgba(255,255,255,.8)}
 .side .btn{width:100%;margin-bottom:8px}
 .drawn{display:flex;flex-wrap:wrap;gap:6px}
 .drawn span{background:var(--soft);color:var(--accent);border-radius:99px;padding:4px 10px;font-weight:600;font-size:14px}
@@ -300,10 +300,10 @@ function wheelHue(name,i,n){
   const t=(total>1&&pos>=0?pos/total:n>1?i/n:0)*12,k=Math.floor(t),f=t-k;
   return (((RYB[k]+(RYB[k+1]-RYB[k])*f)%360)+360)%360}
 function drawWheel(){
-  const W=1000,R=436,RW=26,list=pool();cx.clearRect(0,0,W,W);
+  const W=1000,R=450,RW=24,list=pool();cx.clearRect(0,0,W,W);
   cx.save();cx.translate(W/2,W/2);
   /* Schatten unter dem Rad */
-  cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=30;cx.shadowOffsetY=10;cx.beginPath();cx.arc(0,0,R+RW-2,0,7);cx.fillStyle='#2a3140';cx.fill();cx.restore();
+  cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=20;cx.shadowOffsetY=8;cx.beginPath();cx.arc(0,0,R+RW-2,0,7);cx.fillStyle='#2a3140';cx.fill();cx.restore();
   if(!list.length){
     const g=cx.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R);g.addColorStop(0,'#f1f3f8');g.addColorStop(1,'#c3c9d6');
     cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle=g;cx.fill();rim(R,RW);
@@ -327,9 +327,11 @@ function drawWheel(){
   for(let i=0;i<n;i++){
     const a0=ang+i*seg-Math.PI/2;
     cx.save();cx.rotate(a0+seg/2);cx.textAlign='right';cx.textBaseline='middle';
-    cx.font=`800 ${fs}px system-ui,sans-serif`;cx.lineJoin='round';
-    let t=list[i];const max=R-120;while(cx.measureText(t).width>max&&t.length>2)t=t.slice(0,-1);if(t!==list[i])t=t.slice(0,-1)+'…';
-    cx.lineWidth=Math.max(4,fs*.12);cx.strokeStyle='rgba(0,0,0,.28)';cx.strokeText(t,R-34,1);
+    cx.lineJoin='round';let f=fs;const max=R-34-R*.16-22;
+    cx.font=`800 ${f}px system-ui,sans-serif`;
+    while(cx.measureText(list[i]).width>max&&f>16){f-=2;cx.font=`800 ${f}px system-ui,sans-serif`}  /* erst Schrift verkleinern … */
+    let t=list[i];while(cx.measureText(t).width>max&&t.length>2)t=t.slice(0,-1);if(t!==list[i])t=t.slice(0,-1)+'…';  /* … und nur im Notfall kürzen */
+    cx.lineWidth=Math.max(4,f*.12);cx.strokeStyle='rgba(0,0,0,.28)';cx.strokeText(t,R-34,1);
     cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=5;cx.shadowOffsetY=2;cx.fillStyle='#fff';cx.fillText(t,R-34,0);cx.restore();
   }
   /* Innenschatten am Rand + Glanz (Lichtquelle oben links, steht fest) */
@@ -338,9 +340,9 @@ function drawWheel(){
   const gl=cx.createRadialGradient(-R*.35,-R*.45,R*.05,-R*.2,-R*.3,R*.95);gl.addColorStop(0,'rgba(255,255,255,.5)');gl.addColorStop(.4,'rgba(255,255,255,.12)');gl.addColorStop(1,'rgba(255,255,255,0)');
   cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle=gl;cx.fill();
   /* Ring um die Nabe */
-  cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=22;cx.shadowOffsetY=6;cx.beginPath();cx.arc(0,0,R*.2,0,7);cx.fillStyle='#2a3140';cx.fill();cx.restore();
-  const hg=cx.createLinearGradient(-R*.2,-R*.2,R*.2,R*.2);hg.addColorStop(0,'#f4f6fa');hg.addColorStop(.5,'#8a93a6');hg.addColorStop(1,'#2a3140');
-  cx.beginPath();cx.arc(0,0,R*.2,0,7);cx.lineWidth=10;cx.strokeStyle=hg;cx.stroke();
+  cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=22;cx.shadowOffsetY=6;cx.beginPath();cx.arc(0,0,R*.16,0,7);cx.fillStyle='#2a3140';cx.fill();cx.restore();
+  const hg=cx.createLinearGradient(-R*.16,-R*.16,R*.16,R*.16);hg.addColorStop(0,'#f4f6fa');hg.addColorStop(.5,'#8a93a6');hg.addColorStop(1,'#2a3140');
+  cx.beginPath();cx.arc(0,0,R*.16,0,7);cx.lineWidth=10;cx.strokeStyle=hg;cx.stroke();
   rim(R,RW);
   /* Nieten auf dem Rand */
   const sn=n<=24?n:24;
