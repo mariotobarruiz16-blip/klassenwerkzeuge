@@ -947,7 +947,7 @@ document.querySelectorAll('.btabs button').forEach(x=>x.addEventListener('click'
 function route(){
   if(!KL&&location.hash!=='#klassen')history.replaceState(null,'','#klassen');
   if(location.hash==='#mathebingo'){try{localStorage.setItem('kw_bingo','mathe')}catch(e){}history.replaceState(null,'','#bingo')}
-  const TOOLS={'#einmaleins':'einmaleins.html','#karten':'karteikarten.html','#klasse':'klasse.html','#uhr':'uhr.html','#timer':'timer.html','#wuerfel':'wuerfel.html','#werken':'werken.html','#kunst':'kunst.html'},tl=TOOLS[location.hash],en=location.hash==='#englisch',de=location.hash==='#deutsch',f=location.hash==='#blatt'||en||de,s=location.hash==='#sach',b=location.hash==='#bingo';
+  const TOOLS={'#einmaleins':'einmaleins.html','#karten':'karteikarten.html','#klasse':'gluecksrad.html','#uhr':'uhr.html','#timer':'timer.html','#wuerfel':'wuerfel.html','#werken':'werken.html','#kunst':'kunst.html'},tl=TOOLS[location.hash],en=location.hash==='#englisch',de=location.hash==='#deutsch',f=location.hash==='#blatt'||en||de,s=location.hash==='#sach',b=location.hash==='#bingo';
   $('#home').hidden=f||s||b||!!tl;$('#tool').hidden=!tl;if(tl&&$('#toolf').getAttribute('src')!==tl)$('#toolf').setAttribute('src',tl);$('#blatt').hidden=!f;$('#sach').hidden=!s;$('#bingo').hidden=!b;
   // Bereiche: Start → Fächer / Hilfsmittel / Aktivitäten → Werkzeug
   const h=location.hash.slice(1),CAT={faecher:'📚 Fächer',hilfsmittel:'🧰 Hilfsmittel',aktivitaeten:'🎲 Aktivitäten'},
