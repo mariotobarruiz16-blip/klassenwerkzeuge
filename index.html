@@ -122,7 +122,6 @@ i.gp{display:inline-block;min-width:1.7em;height:1.1em;border-bottom:2px solid v
 .dw{font-size:17px;line-height:1.5}.oh{font-size:12px;color:#555;font-weight:400}.ec .dw{font-size:19px}
 .rtab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;text-align:center;line-height:1.2}
 .rtab th,.rtab td{border:1px solid #8c8c8c;height:8.6mm;padding:1px 3px}.rtab th{width:30%;font-weight:400;font-size:13px;background:#ececec;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rtab .rx{visibility:hidden}.rtab.ex .rx{visibility:visible;color:#1a7f37;font-weight:700}
 .kg .rtab{font-size:12px}.kg .rtab th{font-size:11px}.kg .rtab th,.kg .rtab td{height:5.6mm}
 .wr{width:100%}.wr i{display:block;height:8.6mm;border-bottom:1px solid #8c8c8c}
 .tb3{display:grid;grid-template-columns:repeat(var(--n),1fr);column-gap:14px;width:100%}.tb3 b{border-bottom:2px solid var(--c);text-align:center;padding:2px;font-size:13px}.tb3 i{display:block;height:8mm;border-bottom:1px solid #aaa}
@@ -434,13 +433,13 @@ const pickv=k=>{const U=vr(k),A=U.filter(x=>x!=='uo'&&x!=='um');if(U.length&&!A.
   if(!E.length&&!N.length)return null;return E.length&&(!N.length||rnd(0,N.length)===0)?pick(E):pick(N)};
 const nullz=()=>pick(D===0?[[1,0],[0,1],[1,1]]:D===1?[[1,1],[2,0],[0,2],[2,1],[1,2]]:[[2,1],[1,2],[2,2],[3,1],[1,3]]);
 const nb=()=>{const t=pick(tb);return t>=2&&t<=9?t:rnd(2,9)};
-/* Runden als Tabelle: 4 Zahlen, je eine Zeile pro gewählter Stelle. Die erste Spalte der ersten Tabelle ist das Beispiel (Klasse „ex“) */
+/* Runden als Tabelle: 4 Zahlen, je eine Zeile pro gewählter Stelle. Ohne Beispiel: alle Felder leer */
 const RST={z:[10,'Zehner'],h:[100,'Hunderter'],t:[1000,'Tausender'],zt:[10000,'Zehntausender'],ht:[100000,'Hunderttausender']};
 const rundTab=()=>{const sel=Object.keys(RST).filter(k=>vr('runden').includes(k));if(!sel.length)return null;let P=sel.map(k=>RST[k]).filter(([b])=>b<=mx&&(b<=1000||b*2<=mx));if(!P.length)P=[RST.z];
   const B=P.map(x=>x[0]),ok=(n,b)=>{const r=n%b;return D===2?Math.abs(r-b/2)<=b/10:Math.abs(r-b/2)>b/5},N=[];
   for(let i=0;i<4;i++)N.push(tu(()=>rnd(lo,mx),n=>!N.includes(n)&&n%B[0]!==0&&(D===2?B.some(b=>ok(n,b)):D===0?B.every(b=>ok(n,b)):true)));
   const R=(n,b)=>fmt(Math.round(n/b)*b),tab=fill=>`<table class="rtab"><tr><th>Zahl</th>${N.map(n=>`<td>${fmt(n)}</td>`).join('')}</tr>${P.map(([b,t])=>`<tr><th>gerundet auf<br>${t}</th>${N.map((n,i)=>`<td>${fill(R(n,b),i)}</td>`).join('')}</tr>`).join('')}</table>`;
-  return{q:'rt'+N.join('_'),wide:1,html:tab((v,i)=>i?'':`<span class="rx">${v}</span>`),kb:tab(v=>`<b class="ka">${v}</b>`),a:N.map(n=>`${fmt(n)}: ${P.map(([b])=>R(n,b)).join(', ')}`).join(' · ')}};
+  return{q:'rt'+N.join('_'),wide:1,html:tab(()=>''),kb:tab(v=>`<b class="ka">${v}</b>`),a:N.map(n=>`${fmt(n)}: ${P.map(([b])=>R(n,b)).join(', ')}`).join(' · ')}};
 const tu=(g,ok)=>{let x;for(let i=0;i<80;i++){x=g();if(ok(x))return x}return x};
 /* Aufgabenfamilie: Tausch- und Umkehraufgaben zusammen (1 + 2 = 3, 2 + 1, 3 − 1, 3 − 2 bzw. mit · und :) */
 const famH=(L,w)=>`<div style="line-height:1.55">${L[0]}<br>${L.slice(1).map(z=>`${z} = <i class="bl" style="width:${w}px"></i>`).join('<br>')}</div>`;
@@ -1286,7 +1285,6 @@ function render(){
   const SM=$('#solu').value;
   if(SM==='lk'||SM==='both')h+='<div class="pg sol"><div class="bar gr">Lösungen · nur für Lehrkräfte</div><div class="cols">'+data.map((s,i)=>`<p><b>${i+1}. ${s.title.replace(/\.$/,'')}</b><br>${s.items.map(x=>x.a).join(' &nbsp;|&nbsp; ')}</p>`).join('')+'</div></div>';
   o.innerHTML=h;
-  o.querySelector('.pg:not(.sol) .rtab')?.classList.add('ex');
   if(SM==='kb'||SM==='both')buildKB(o,0);else if(SM==='kb5')buildKB(o,1);
   o.querySelectorAll('.pg:not(.sol):not(.kb)').forEach(p=>{const w=p.querySelectorAll('.wr'),last=[...p.querySelectorAll('.sc')].pop();if(!w.length||!last)return;const W=w[w.length-1],li=W.querySelector('i');if(!li||!li.offsetHeight)return;
     const pr=p.getBoundingClientRect(),free=pr.bottom-pr.height/297*14-last.getBoundingClientRect().bottom,n=Math.floor(free/li.offsetHeight);for(let i=0;i<n&&i<40;i++)W.appendChild(document.createElement('i'))});
