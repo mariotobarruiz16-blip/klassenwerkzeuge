@@ -120,6 +120,10 @@ i.bx{display:inline-block;width:1.3em;height:1.3em;border:1.5px solid #111;borde
 .tg{font-size:15px;line-height:1.7;width:100%;text-align:center}.pl{width:100%;text-align:center;font-size:16px}
 i.gp{display:inline-block;min-width:1.7em;height:1.1em;border-bottom:2px solid var(--c);margin:0 2px;vertical-align:-2px}
 .dw{font-size:17px;line-height:1.5}.oh{font-size:12px;color:#555;font-weight:400}.ec .dw{font-size:19px}
+.rtab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;text-align:center;line-height:1.2}
+.rtab th,.rtab td{border:1px solid #8c8c8c;height:8.6mm;padding:1px 3px}.rtab th{width:30%;font-weight:400;font-size:13px;background:#ececec;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rtab .rx{visibility:hidden}.rtab.ex .rx{visibility:visible;color:#1a7f37;font-weight:700}
+.kg .rtab{font-size:12px}.kg .rtab th{font-size:11px}.kg .rtab th,.kg .rtab td{height:5.6mm}
 .wr{width:100%}.wr i{display:block;height:8.6mm;border-bottom:1px solid #8c8c8c}
 .tb3{display:grid;grid-template-columns:repeat(var(--n),1fr);column-gap:14px;width:100%}.tb3 b{border-bottom:2px solid var(--c);text-align:center;padding:2px;font-size:13px}.tb3 i{display:block;height:8mm;border-bottom:1px solid #aaa}
 .cj{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:8px 18px}.cj span{display:flex;align-items:flex-end;gap:6px;white-space:nowrap}.cj span i.bl{flex:1}
@@ -430,6 +434,13 @@ const pickv=k=>{const U=vr(k),A=U.filter(x=>x!=='uo'&&x!=='um');if(U.length&&!A.
   if(!E.length&&!N.length)return null;return E.length&&(!N.length||rnd(0,N.length)===0)?pick(E):pick(N)};
 const nullz=()=>pick(D===0?[[1,0],[0,1],[1,1]]:D===1?[[1,1],[2,0],[0,2],[2,1],[1,2]]:[[2,1],[1,2],[2,2],[3,1],[1,3]]);
 const nb=()=>{const t=pick(tb);return t>=2&&t<=9?t:rnd(2,9)};
+/* Runden als Tabelle: 4 Zahlen, je eine Zeile pro gewählter Stelle. Die erste Spalte der ersten Tabelle ist das Beispiel (Klasse „ex“) */
+const RST={z:[10,'Zehner'],h:[100,'Hunderter'],t:[1000,'Tausender'],zt:[10000,'Zehntausender'],ht:[100000,'Hunderttausender']};
+const rundTab=()=>{const sel=Object.keys(RST).filter(k=>vr('runden').includes(k));if(!sel.length)return null;let P=sel.map(k=>RST[k]).filter(([b])=>b<=mx&&(b<=1000||b*2<=mx));if(!P.length)P=[RST.z];
+  const B=P.map(x=>x[0]),ok=(n,b)=>{const r=n%b;return D===2?Math.abs(r-b/2)<=b/10:Math.abs(r-b/2)>b/5},N=[];
+  for(let i=0;i<4;i++)N.push(tu(()=>rnd(lo,mx),n=>!N.includes(n)&&n%B[0]!==0&&(D===2?B.some(b=>ok(n,b)):D===0?B.every(b=>ok(n,b)):true)));
+  const R=(n,b)=>fmt(Math.round(n/b)*b),tab=fill=>`<table class="rtab"><tr><th>Zahl</th>${N.map(n=>`<td>${fmt(n)}</td>`).join('')}</tr>${P.map(([b,t])=>`<tr><th>gerundet auf<br>${t}</th>${N.map((n,i)=>`<td>${fill(R(n,b),i)}</td>`).join('')}</tr>`).join('')}</table>`;
+  return{q:'rt'+N.join('_'),wide:1,html:tab((v,i)=>i?'':`<span class="rx">${v}</span>`),kb:tab(v=>`<b class="ka">${v}</b>`),a:N.map(n=>`${fmt(n)}: ${P.map(([b])=>R(n,b)).join(', ')}`).join(' · ')}};
 const tu=(g,ok)=>{let x;for(let i=0;i<80;i++){x=g();if(ok(x))return x}return x};
 /* Aufgabenfamilie: Tausch- und Umkehraufgaben zusammen (1 + 2 = 3, 2 + 1, 3 − 1, 3 − 2 bzw. mit · und :) */
 const famH=(L,w)=>`<div style="line-height:1.55">${L[0]}<br>${L.slice(1).map(z=>`${z} = <i class="bl" style="width:${w}px"></i>`).join('<br>')}</div>`;
@@ -569,7 +580,7 @@ schrift:['Schriftlich rechnen','Rechne schriftlich.',()=>{const U=vr('schrift'),
   return{q:`sd${a}${b}`,html:`<div class="gx"><div class="gr">${[...(a+':'+b+'=')].map(c=>C(c)).join('')}${bx(qs,qs).join('')}</div><div class="wk"></div></div>`,a:r?`${q} Rest ${r}`:`${q}`}}],
 stellen:['Stellenwerte','Arbeite mit den Stellenwerten (HT, ZT, T, H, Z, E).',()=>{const v=pick(vr('stellen'));if(!v)return null;const n=tu(()=>rnd(lo,mx-1),x=>D===0?!/0/.test(String(x)):D===2?/0/.test(String(x).slice(1)):true),t=String(n),l=['HT','ZT','T','H','Z','E'].slice(-t.length),z=[...t].map((d,i)=>`${d} ${l[i]}`).join(' ');
   return v==='zer'?{q:`${fmt(n)} = `+l.map(x=>`___ ${x}`).join(' '),a:z}:{q:z+' = ___',a:fmt(n)}}],
-runden:['Runden','Runde die Zahlen.',()=>{const v=pick(vr('runden'));if(!v)return null;let b={z:10,h:100,t:1000,zt:10000,ht:100000}[v];if(b>1000&&b*2>mx)b=1000;const n=tu(()=>rnd(lo,mx),x=>{const r=x%b;return r!==0&&(D===2?Math.abs(r-b/2)<=b/10:D===0?Math.abs(r-b/2)>b/5:true)});return{q:`${fmt(n)} ≈ ___ (auf ${({10:'Zehner',100:'Hunderter',1000:'Tausender',10000:'Zehntausender',100000:'Hunderttausender'})[b]})`,a:fmt(Math.round(n/b)*b)}}],
+runden:['Runden','Runde die Zahlen.',()=>rundTab()],
 dop:['Doppelt und halb','Doppeltes und Hälfte.',()=>{const v=pick(vr('dop'));if(!v)return null;let n=rnd(Math.ceil(lo/2),mx/2);if(D===0)n=5*Math.max(1,Math.round(n/5));else if(D===2)n=n|1;return v==='dop'?{q:`Das Doppelte von ${fmt(n)} = ___`,a:fmt(2*n)}:{q:`Die Hälfte von ${fmt(2*n)} = ___`,a:fmt(n)}}],
 bruch:['Brüche: Anschauung','Brüche im Bild.',()=>{const v=pick(bvars('bruch'));if(!v)return null;const [d,f]=dfig(),k=D===0?1:rnd(1,d-1),u=rnd(0,9999),ci=rnd(0,5),m=rnd(1,Math.max(1,Math.floor((KL==='4'?24:12)/d))),n=d*m,sy=pick(Object.keys(BSYM)),col='display:flex;flex-direction:column;gap:4px',
     txt=x=>`${SP}${x}</span>`;
@@ -1275,6 +1286,7 @@ function render(){
   const SM=$('#solu').value;
   if(SM==='lk'||SM==='both')h+='<div class="pg sol"><div class="bar gr">Lösungen · nur für Lehrkräfte</div><div class="cols">'+data.map((s,i)=>`<p><b>${i+1}. ${s.title.replace(/\.$/,'')}</b><br>${s.items.map(x=>x.a).join(' &nbsp;|&nbsp; ')}</p>`).join('')+'</div></div>';
   o.innerHTML=h;
+  o.querySelector('.pg:not(.sol) .rtab')?.classList.add('ex');
   if(SM==='kb'||SM==='both')buildKB(o,0);else if(SM==='kb5')buildKB(o,1);
   o.querySelectorAll('.pg:not(.sol):not(.kb)').forEach(p=>{const w=p.querySelectorAll('.wr'),last=[...p.querySelectorAll('.sc')].pop();if(!w.length||!last)return;const W=w[w.length-1],li=W.querySelector('i');if(!li||!li.offsetHeight)return;
     const pr=p.getBoundingClientRect(),free=pr.bottom-pr.height/297*14-last.getBoundingClientRect().bottom,n=Math.floor(free/li.offsetHeight);for(let i=0;i<n&&i<40;i++)W.appendChild(document.createElement('i'))});
@@ -1282,7 +1294,7 @@ function render(){
 }
 /* Kontrollblatt für Kinder: jede Aufgabe mit Buchstabe, gelöst, und ein Kreis zum Ausmalen. a5=1: zwei gleiche A5-Hälften pro A4-Blatt zum Schneiden */
 const KTX=h=>h.replace(/<[^>]*>/g,'').replace(/&[a-z]+;/g,' ').replace(/\s+/g,' ').trim();
-function kbFill(it){let a=String(it.a).replace(/\s*<br\s*\/?>\s*/g,' · ');if(!/</.test(a)&&/^[A-Za-zÄÖÜäöü]{1,3}\s*=/.test(a)&&a.includes('='))a=a.split('=').pop().trim();return`<b class="ka">${a}</b>`}
+function kbFill(it){if(it.kb)return it.kb;let a=String(it.a).replace(/\s*<br\s*\/?>\s*/g,' · ');if(!/</.test(a)&&/^[A-Za-zÄÖÜäöü]{1,3}\s*=/.test(a)&&a.includes('='))a=a.split('=').pop().trim();return`<b class="ka">${a}</b>`}
 function kbFill0(it){
   let A=String(it.a);const B=x=>`<b class="ka">${x}</b>`;
   let q=it.q;
@@ -1297,7 +1309,7 @@ function kbFill0(it){
   if(q.includes('○'))return q.replace('○',B(A));
   q=q.replace(/\s*$/,'');return q+(/[=≈:]$/.test(KTX(q))?' ':' → ')+B(A);
 }
-function kbSec(s,i,a5){const [c,t]=CC[CAT[s.key]]||CC[0],cells=s.items.map((it,j)=>[LT(j),kbFill(it)]),L=Math.max(...cells.map(x=>/<(svg|table)/.test(x[1])?99:KTX(x[1]).length)),k=L<=6?(a5?4:5):L<=10?(a5?3:4):L<=18?(a5?2:3):L<=34?(a5?1:2):1;
+function kbSec(s,i,a5){const [c,t]=CC[CAT[s.key]]||CC[0],cells=s.items.map((it,j)=>[LT(j),kbFill(it)]),L=Math.max(...cells.map(x=>/<(svg|table)/.test(x[1])?99:KTX(x[1]).length)),k=s.items[0]?.kb?(a5?1:2):L<=6?(a5?4:5):L<=10?(a5?3:4):L<=18?(a5?2:3):L<=34?(a5?1:2):1;
   return`<div class="sc" style="--c:${c};--t:${t}"><h3><b>${i+1}</b>${s.title.split(/[.:]\s/)[0].replace(/[.:]$/,'')}<span class="ic">${ICON[s.key]||''}</span></h3><div class="kg k${k}">${cells.map(([l,h])=>`<div class="kc"><span class="kl">${l}</span><span class="kq">${h}</span><span class="ck"></span></div>`).join('')}</div></div>`}
 function buildKB(out,a5){const o=document.createElement('div');o.style.cssText='position:absolute;left:-99999px;top:0';document.body.appendChild(o);try{kbLay(o,a5)}finally{while(o.firstChild)out.appendChild(o.firstChild);o.remove()}}
 function kbLay(o,a5){
